@@ -71,17 +71,13 @@ class PacmanTrashBoard(Problem):
     def path_cost(self, c, state1, action, state2):
         return c + 1
 
-    def h(self, state):
-        #TODO implement a heuristic
-        pass
-
 
 ptb = PacmanTrashBoard(10)
-bfs_problem = ptb
-bfs_result, bfs_metrics = bfs_graph_search(
-    bfs_problem,
+ucs_problem = ptb
+ucs_result, ucs_metrics = ucs(
+    ucs_problem,
     return_metrics=True
 )
-print("BFS")
-print_solution(bfs_result, metrics=bfs_metrics)
+print("UCS")
+print_solution(ucs_result, metrics=ucs_metrics)
 
