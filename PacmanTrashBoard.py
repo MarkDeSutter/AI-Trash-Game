@@ -72,7 +72,7 @@ class PacmanTrashBoard(Problem):
         return c + 1
 
 
-ptb = PacmanTrashBoard(10)
+ptb = PacmanTrashBoard(15)
 ucs_problem = ptb
 ucs_result, ucs_metrics = ucs(
     ucs_problem,
