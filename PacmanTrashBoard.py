@@ -9,7 +9,6 @@ from search import (
 )
 import random
 
-
 class PacmanTrashBoard(Problem):
     def __init__(self, trash_to_pickup):
         self.board = [0] * 100
@@ -68,8 +67,12 @@ class PacmanTrashBoard(Problem):
         if (state == self.goal):
             return True
         return False
+    
     def path_cost(self, c, state1, action, state2):
-        return c + 1
+        c = c + 1
+        if self.board[state2[0]] == 1:
+            c = c - 5
+        return c
 
 
 ptb = PacmanTrashBoard(15)
@@ -80,4 +83,3 @@ ucs_result, ucs_metrics = ucs(
 )
 print("UCS")
 print_solution(ucs_result, metrics=ucs_metrics)
-

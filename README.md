@@ -10,3 +10,12 @@ Full information board
 use A* to solve, then calcuate final user score based on that score
 
 Simulation mode - 2 different sampling methods being compared.
+
+
+TODO
+- Think about way to implement simulation mode
+- Think about questions to ask about sustainability and how to implement them
+- Implement General board
+- Implement user interaction - will likely be splitting game up into files for user controls, ai controls, and game board
+- Implement UI
+- Implement simulation mode
