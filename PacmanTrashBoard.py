@@ -69,17 +69,15 @@ class PacmanTrashBoard(Problem):
         return False
     
     def path_cost(self, c, state1, action, state2):
-        c = c + 1
-        if self.board[state2[0]] == 1:
-            c = c - 5
-        return c
+        return c + 1
 
+    def h(self, node):
+        return abs(node.state[0] // 10 - self.goal[0] // 10) + abs(node.state[0])
 
-ptb = PacmanTrashBoard(15)
-ucs_problem = ptb
-ucs_result, ucs_metrics = ucs(
-    ucs_problem,
+ptb = PacmanTrashBoard(10)
+astar_result, astar_metrics = astar_search(
+    ptb,
     return_metrics=True
 )
-print("UCS")
-print_solution(ucs_result, metrics=ucs_metrics)
+print("A*")
+print_solution(astar_result, metrics=astar_metrics)
