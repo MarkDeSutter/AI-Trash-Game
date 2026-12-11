@@ -1,22 +1,21 @@
 # AI-Trash-Game
 
-General board:
-Player choose which node to go to next
-- Calculate score using `TSP`
-- use 2 datasets
+General board - Requirements filled: 2 datasets, uncertianty, exam 2
+Full information board
+adversarial environment - using adversarial search to change the environment, blocking the best path from the user some of the time
+use 2 datasets
 
-Pacman game at each node
-Player plays pacman picking up trash
-Ways to use:
-- Calculate score using `UCS`
+Pacman board - Requirements filled: exam 1, probably education
+Full information board
+use A* to solve, then calcuate final user score based on that score
 
-Need to finalize
-Exam 3 AI technique - Monte carlo hinting next best move from current state.
- - Alternativly we could implement some first order logic that gates moving to a next node
+Simulation mode - 2 different sampling methods being compared.
 
-Uncertanty - Randomize edge lengths between nodes in board, randomize trash placement
 
-Simulation Mode - Does implementing the algorithms for the simulation satisfy the meaningful use of AI in the game
-- Does doing genetic/(whatever we use for TSP) + 1 other algo work for the simulatino mode requirement
-
-- Sustainability/Learning Stuff? (Unsure if optional or necessary)
+TODO
+- Think about way to implement simulation mode
+- Think about questions to ask about sustainability and how to implement them
+- Implement General board
+- Implement user interaction - will likely be splitting game up into files for user controls, ai controls, and game board
+- Implement UI
+- Implement simulation mode
