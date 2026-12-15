@@ -26,8 +26,6 @@ class PacmanTrashBoard(Problem):
                     trash_locations.add(placement)
                     not_placed = False
 
-        self.print_board()
-
         self.initial = (0, frozenset(trash_locations))
         self.goal = (self.GOAL_CELL, frozenset())
 
@@ -92,10 +90,23 @@ class PacmanTrashBoard(Problem):
 
         return lower_bound
 
-ptb = PacmanTrashBoard(10)
-astar_result, astar_metrics = astar_search(
-    ptb,
-    return_metrics=True
-)
-print("A*")
-print_solution(astar_result, metrics=astar_metrics)
+def create_pacman_board(trash_to_pickup=10):
+    ptb = PacmanTrashBoard(trash_to_pickup)
+    astar_result, _astar_metrics = astar_search(
+        ptb,
+        return_metrics=True
+    )
+    optimal_cost = astar_result.path_cost
+
+    return (ptb, optimal_cost)
+
+
+if __name__ == '__main__':
+    ptb = PacmanTrashBoard(10)
+    ptb.print_board()
+    astar_result, astar_metrics = astar_search(
+        ptb,
+        return_metrics=True
+    )
+    print("A*")
+    print_solution(astar_result, metrics=astar_metrics)
