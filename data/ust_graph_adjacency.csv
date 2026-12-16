@@ -1,0 +1,8 @@
+Node,Neighbors
+Anderson,"BradyHall,LPArena,OWS,Schoenecker"
+BradyHall,"Anderson,LPArena,OWS"
+FreyHall,"OWS,Schoenecker,SchoeneckerHall"
+LPArena,"Anderson,BradyHall"
+OWS,"Anderson,BradyHall,FreyHall,SchoeneckerHall"
+Schoenecker,"Anderson,FreyHall"
+SchoeneckerHall,"FreyHall,OWS"

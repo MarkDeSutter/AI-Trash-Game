@@ -10,14 +10,13 @@ import networkx as nx
 import random
 
 
-
 df = pd.read_csv("data/final_sust_dataset.csv")
 df = df.set_index("Short Name")
 building_list = df.index.tolist()
 threshold = 0.00115
-G = nx.erdos_renyi_graph(7, 0.27798)
+G = nx.erdos_renyi_graph(8, 0.27798)
 while not nx.is_connected(G) or min(d for _, d in G.degree) < 2:
-    G = nx.erdos_renyi_graph(7, 0.27798)
+    G = nx.erdos_renyi_graph(8, 0.27798)
 for u, v in G.edges:
     G[u][v]["weight"] = random.randint(2, 10)
 
@@ -57,9 +56,12 @@ for source, target, length in edges:
 #            })
 
 edges_df = pd.DataFrame(edges, columns=["Source", "Target", "Distance"]).sort_values(["Source", "Target"]).reset_index(drop=True)
-edges_df.to_csv("ust_building_edges.csv", index=False)
+edges_df.to_csv("data/ust_building_edges.csv", index=False)
 
 fig, ax = plt.subplots(figsize=(10, 8))
+
+for val in df["Latitude"]:
+    print(repr(val))
 
 for _, row in edges_df.iterrows():
     s = df.loc[row["Source"]]
