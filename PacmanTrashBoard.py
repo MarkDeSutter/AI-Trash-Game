@@ -1,4 +1,4 @@
-from search import (
+from algorithms.search import (
     Problem,
     bfs_graph_search,
     dfs_graph_search,

@@ -23,7 +23,7 @@ import random
 import copy
 import pandas as pd
 from collections import namedtuple
-from games import (
+from algorithms.games import (
     Game,
     StochasticGame, 
     expect_minmax, 
