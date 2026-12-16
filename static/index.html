@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Quest | Route &amp; Trash</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <section id="route-screen" class="layout">
+    <div class="map-card">
+      <div class="map-head">
+        <div><span class="eyebrow">EXPLORE THE CAMPUS</span><h2>Choose your next stop</h2></div>
+        <div class="legend"><span class="dot green"></span>Available <span class="dot amber"></span>You <span class="dot gray"></span>Visited</div>
+      </div>
+      <div id="map" aria-label="Campus map with clickable connected buildings"></div>
+      <p class="map-caption">Select a highlighted building. Red routes are closed.</p>
+    </div>
+    <aside class="dashboard">
+      <div class="game-branding">
+        <span class="eyebrow">SUSTAINABILITY CHALLENGE</span>
+        <h1>Campus Quest</h1>
+      </div>
+      <div class="score-card">
+        <span class="eyebrow">YOUR TOTAL SCORE</span><div id="score" class="score">0</div><small>Lower is better</small>
+      </div>
+      <div class="info-card">
+        <span class="eyebrow">CURRENT LOCATION</span><h2 id="location">University Library</h2>
+        <div class="divider"></div>
+        <span class="eyebrow">CAMPUS PROGRESS</span>
+        <div class="progress-label"><strong id="progress-label">0 / 7 visited</strong><span id="percentage">0%</span></div>
+        <div class="progress-track"><div id="progress-fill"></div></div>
+        <p id="remaining" class="remaining">7 buildings remaining</p>
+      </div>
+      <button id="restart" type="button" class="outline restart-button">New game ↻</button>
+      <div id="attack-alert" class="attack-alert" hidden></div>
+    </aside>
+  </section>
+  <section id="pacman-screen" class="game-card" hidden>
+    <span class="eyebrow">BUILDING CHALLENGE</span><h2>Pacman Trash Board</h2>
+    <p class="muted">Collect every piece of trash, then reach the exit. Use arrow keys, WASD, or the buttons.</p>
+    <div id="pac-status" class="pac-status" aria-live="polite"></div>
+    <div id="pac-grid" class="pac-grid"></div>
+    <div id="pad" class="pad" aria-label="Pacman controls">
+      <button type="button" data-dir="UP">▲</button>
+      <div><button type="button" data-dir="LEFT">◀</button><button type="button" data-dir="DOWN">▼</button><button type="button" data-dir="RIGHT">▶</button></div>
+    </div>
+    <div id="pac-results" class="result-banner" hidden>
+      <h3>Challenge complete!</h3><p id="pac-summary"></p>
+      <button type="button" id="continue" class="primary">Continue Route →</button>
+    </div>
+  </section>
+  <section id="end-screen" class="game-card end-card" hidden>
+    <span class="eyebrow">CAMPUS QUEST</span><h2 id="end-heading">Route finished</h2>
+    <div id="end-score" class="score"></div><p id="end-message"></p>
+    <button type="button" id="play-again" class="primary">Play a new game</button>
+  </section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+/* Campus Quest: viewport-conscious, centered square map and adjacent score rail */
+:root {
+  --bg: #f5f5ee;
+  --paper: #fff;
+  --ink: #243b38;
+  --muted: #73847d;
+  --green: #20765e;
+  --mint: #def3e8;
+  --gold: #d79733;
+  --border: #e1e8e0;
+  --red: #c83f51;
+  --sidebar-width: 290px;
+  --column-gap: 18px;
+  --outer-padding: 20px;
+  /* Reserve space for map card heading, caption, vertical page padding. */
+  --map-side: min(calc(100dvh - 142px), calc(100vw - 2 * var(--outer-padding) - var(--sidebar-width) - var(--column-gap)));
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #4b84ce; outline-offset: 3px; }
+button:disabled { opacity: .38; cursor: not-allowed; }
+.eyebrow {
+  font-size: 11px; font-weight: 800; letter-spacing: .15em;
+  color: #4d907d;
+}
+.outline {
+  border: 1px solid #c1d4c8; color: var(--green); background: white;
+  padding: 11px 15px; border-radius: 11px; font-weight: 700;
+}
+/* Do not stretch the map to fill one enormous 1fr column.
+   Both columns have explicit, adjacent widths and the whole unit is centered. */
+main { width: 100%; margin: 0; padding: 14px var(--outer-padding); }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, var(--map-side)) var(--sidebar-width);
+  gap: var(--column-gap);
+  align-items: start;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.map-card, .info-card, .score-card, .game-card {
+  border: 1px solid var(--border); border-radius: 19px;
+  background: var(--paper); box-shadow: 0 8px 25px #2233270a;
+}
+.map-card { min-width: 0; width: 100%; overflow: hidden; }
+.map-head {
+  padding: 14px 18px 11px;
+  display: flex; gap: 10px; justify-content: space-between; align-items: center;
+  flex-wrap: wrap;
+}
+.map-head h2 { font-size: 20px; margin: 4px 0 0; }
+.legend {
+  display: flex; align-items: center; gap: 6px;
+  color: #788982; font-size: 11px; white-space: nowrap;
+}
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 5px; }
+.dot.green { background: #58b892; }
+.dot.amber { background: #dfa33b; }
+.dot.gray { background: #a0aba7; }
+/* The Leaflet canvas stays exactly square, never tall and narrow. */
+#map {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  background: #e4eae4;
+}
+.map-caption { margin: 0; padding: 11px 18px; font-size: 12px; color: var(--muted); }
+.dashboard {
+  min-width: 0; width: var(--sidebar-width);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.game-branding { display: flex; flex-direction: column; gap: 6px; padding: 6px 2px 3px; }
+.game-branding h1 { margin: 0; font-size: 32px; line-height: 1.08; letter-spacing: -1.3px; }
+.restart-button { width: 100%; }
+.score-card { background: var(--green); color: #fff; padding: 23px 25px; }
+.score-card .eyebrow { color: #b6e3d2; }
+.score { font-weight: 850; font-size: 68px; line-height: 1.1; letter-spacing: -3px; margin: 12px 0 8px; }
+.score-card small { opacity: .76; }
+.info-card { padding: 23px 24px; }
+.info-card h2 { font-size: 22px; line-height: 1.2; margin: 12px 0 21px; overflow-wrap: anywhere; }
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+.progress-label { display: flex; justify-content: space-between; gap: 8px; margin-top: 15px; font-size: 13px; }
+.progress-label span { color: var(--green); }
+.progress-track { height: 11px; background: #e9f0e8; border-radius: 100px; margin: 13px 0; overflow: hidden; }
+.progress-track #progress-fill {
+  width: 0; height: 100%; background: linear-gradient(90deg, #46b993, #1d7b61);
+  border-radius: 100px; transition: width .3s;
+}
+.remaining { font-size: 13px; color: var(--muted); }
+.attack-alert {
+  padding: 19px; border: 1px solid #f2c4c9; color: #9d3342;
+  background: #fff0f1; border-radius: 15px; font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.leaflet-container { font-family: inherit; }
+.leaflet-interactive:focus { outline: 2px solid #1d7a62; }
+.node-label {
+  font-size: 12px; font-weight: 700; color: #223d36;
+  text-shadow: 0 1px 4px white, 1px 0 4px white, -1px 0 4px white;
+  background: transparent; border: 0; box-shadow: none;
+}
+.edge-text {
+  color: #436359; background: #ffffffd9; padding: 1px 5px;
+  border-radius: 6px; border: 1px solid #b4c8bb;
+  font-size: 11px; font-weight: 800; box-shadow: none;
+}
+/* Original Pacman and completion screens remain styled and functional. */
+.game-card { max-width: 720px; margin: 12px auto; padding: 30px; text-align: center; }
+.game-card h2 { font-size: 30px; margin: 10px 0; }
+.muted { color: var(--muted); line-height: 1.5; }
+.pac-status { font-weight: 800; margin: 20px; }
+.pac-grid {
+  display: grid; margin: auto; width: min(100%, 520px);
+  aspect-ratio: 1; gap: 2px; background: #d2e2d7;
+  padding: 3px; border-radius: 12px;
+}
+.pac-cell {
+  display: flex; justify-content: center; align-items: center;
+  background: #edf6ef; font-size: clamp(13px, 3vw, 25px); border-radius: 4px;
+}
+.pac-cell.exit { background: #c2ecd5; }
+.pad { margin: 22px auto; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.pad div { display: flex; gap: 5px; }
+.pad button {
+  width: 57px; height: 47px; border: 0; border-radius: 10px;
+  background: #efb854; color: #473318; font-size: 21px;
+}
+.result-banner { margin: 22px auto; padding: 22px; background: #e5f6ea; border-radius: 14px; }
+.primary { background: var(--green); color: white; border: 0; border-radius: 11px; padding: 13px 22px; font-weight: 800; }
+.end-card { padding: 60px 30px; }
+.end-card .score { color: var(--green); }
+#notice { margin: 0 0 10px; color: #a52d35; font-weight: 700; }
+#notice:empty { display: none; }
+[hidden] { display: none !important; }
+/* On narrow screens there is not enough horizontal room for the sidebar,
+   so stack the cards while preserving a square map. */
+@media (max-width: 900px) {
+  :root { --outer-padding: 14px; }
+  .layout { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .map-card, .dashboard { width: min(100%, calc(100dvh - 142px)); }
+  .dashboard { gap: 15px; }
+}
+@media (max-width: 540px) {
+  :root { --outer-padding: 10px; }
+  main { padding-block: 10px; }
+  .layout { gap: 14px; }
+  .map-card, .dashboard { width: 100%; }
+  .map-head { padding: 12px; }
+  .map-head h2 { font-size: 18px; }
+  .legend { flex-wrap: wrap; }
+  .game-branding h1 { font-size: 28px; }
+  .game-card { padding: 16px; }
+}
