@@ -19,3 +19,27 @@ TODO
 - Implement user interaction - will likely be splitting game up into files for user controls, ai controls, and game board
 - Implement UI
 - Implement simulation mode
+
+DELETE ABOVE BEFORE TURNING IN
+## How To Play:
+
+To run the game download the repository and run 
+
+```
+python -m pip install -r requirements.txt
+```
+to install all dependencies and then run main.py
+```
+python main.py
+```
+
+To play the game you start off at the library and must travel to each available node and pickup trash in the least amount of moves possible. You also want to try and go through the different buildings with the least amount of back tracking possible.
+
+## Team Contributions:
+-Evan Dahl:
+
+-Mark DeSutter
+
+-Kristina Hildebrandt
+
+-Navin San Min Phyo
