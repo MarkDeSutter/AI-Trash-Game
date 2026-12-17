@@ -1,0 +1,92 @@
+[
+    {
+        "q": "What is LEED & why is it important?",
+        "a": "Lead in Energy Excellent Data",
+        "b": "Leadership in Energy and Environmental Design",
+        "c": "Land & Energy Employment Development", 
+        "d": "Land Efficiency Engineering & Design",
+        "ans": "b",
+        "exp": "UST has received rewards from LEED is the leading international point tracking system for approving sustainable building designs. UST works with LEED to lead the UST campus to become more sustainable"
+    },
+    {
+        "q": "What is the LEED certification of Frey Hall?",
+        "a": "Silver",
+        "b": "Gold",
+        "c": "Bronze", 
+        "d": "Platinum",
+        "ans": "d",
+        "exp": "Frey hall received platinum, the highest sustainability award!"
+    },
+    {
+        "q": "How much rainwater can Schoenecker Center hold in its underground tank?",
+        "a": "50,000 gallons",
+        "b": "140,080 gallons",
+        "c": "241,00 gallons", 
+        "d": "500,400 gallons",
+        "ans": "c",
+        "exp": "The Schoenecker Center holds 241,000 gallons of water, equivalent to ~36 filled olympic swimming pools!"
+    },
+    {
+        "q": "What is the LEED certification level of Schoenecker Hall North?",
+        "a": "Silver",
+        "b": "Gold",
+        "c": "Bronze", 
+        "d": "Platinum",
+        "ans": "a",
+        "exp": "Schoenecker Hall received silver in 2021!"
+    },
+    {
+        "q": "What is an environment-friendly feature on top of Frey Hall’s roof?",
+        "a": "1,000 sq. ft greenhouse",
+        "b": "Water-Recycled Swimming Pool",
+        "c": "8,000+ sq. ft of vegetation", 
+        "d": "Wind-Turbine powering ~30% of Frey's electricity",
+        "ans": "c",
+        "exp": "Frey hall has over 8,000 sq. ft of vegeation on its roof for natural insulation and heat resistance properties!"
+    },
+    {
+        "q": "What % of waste was recycled from Schoenecker Center’s construction?",
+        "a": "25",
+        "b": "40",
+        "c": "67", 
+        "d": "80",
+        "ans": "d",
+        "exp": "The Schoenecker Center recycled 80% of it's construction materials, helping to earn it a Gold LEED rating!"
+    },
+    {
+        "q": "What energy asset is Brady Hall best known for?",
+        "a": "Biophilic Garden",
+        "b": "Photovoltaic Solar Panels",
+        "c": "Rainwater harvesting", 
+        "d": "Eco Ground Source Heat Pumps",
+        "ans": "b",
+        "exp": "In 2012 Brady Hall had the first photovoltaic panels on campus installed for solar energy production."
+    },
+    {
+        "q": "What is the sustainability intiative that earned Anderson Student Center a Gold LEED rating?",
+        "a": "Water Management conserves 42.5% of its water",
+        "b": "98% efficient boiler compared to the 90% building code",
+        "c": "Material reuse from the 2011 O'Shaugnessy Hall Demolition", 
+        "d": "All of the above",
+        "ans": "d",
+        "exp": "Numerous conscious sustainability iniatives like water and energy recycling came together to create a highly sustainable center for our studetns!"
+    },
+    {
+        "q": "What is the energy asset inside of OWS that UST research works with Xcel energy on?",
+        "a": "Microgrid center for research",
+        "b": "Hydrolic Power Systems",
+        "c": "Solar Power Research", 
+        "d": "Nuclear Energy Research",
+        "ans": "a",
+        "exp": "St. Thomas is proud to host a new Center for Microgrid research inside OWS that powers 9 of our campus buildings!"
+    },
+    {
+        "q": "What is St. Thomas's policy for LEED certification of all it's buildings over 25,000 sq. ft?",
+        "a": "Silver",
+        "b": "Gold",
+        "c": "Bronze", 
+        "d": "Platinum",
+        "ans": "a",
+        "exp": "As part of the main sustainability missions at St. Thomas, all UST buildings over 25,000 sq ft must follow silver certifications or better!"
+    }
+]

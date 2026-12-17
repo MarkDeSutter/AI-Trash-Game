@@ -1,0 +1,42 @@
+{
+  "Library": {
+    "heading": "From curiosity to action",
+    "text": "You are starting at the university library. LEED stands for Leadership in Energy and Environmental Design, a green-building rating system. St. Thomas commits to at least LEED Silver for newly constructed buildings over 25,000 square feet.",
+    "icon": "📚"
+  },
+  "Anderson": {
+    "heading": "Building with conservation in mind",
+    "text": "Anderson Student Center earned LEED Gold certification. Its design and construction included water conservation, energy efficiency, and recycling or reuse of materials from the former O’Shaughnessy Hall.",
+    "icon": "🌿"
+  },
+  "Schoenecker": {
+    "heading": "Reusing water and resources",
+    "text": "Schoenecker Center earned LEED Gold certification. Its underground rainwater cistern holds 241,000 gallons, and 80% of construction waste was recycled.",
+    "icon": "🌿"
+  },
+  "OWS": {
+    "heading": "Researching resilient electricity",
+    "text": "The Center for Microgrid Research has expanded with facilities near Owens Science Hall. Microgrid research studies how electricity systems can be resilient and integrate distributed energy resources; its work includes partnerships with Xcel Energy.",
+    "icon": "⚡"
+  },
+  "FreyHall": {
+    "heading": "Green from top to bottom",
+    "text": "Frey Hall earned LEED Platinum certification. It has more than 8,000 square feet of vegetated roof area as well as other energy-efficiency and recycled-content features.",
+    "icon": "🌿"
+  },
+  "BradyHall": {
+    "heading": "An early campus solar milestone",
+    "text": "Brady Hall was the site of St. Thomas’s first photovoltaic solar panels, installed in 2012. Photovoltaic technology converts sunlight into electricity.",
+    "icon": "☀️"
+  },
+  "LPArena": {
+    "heading": "Sustainability in a new gathering space",
+    "text": "The Lee & Penny Anderson Arena is listed in the campus sustainability dataset as LEED Silver. Sustainable building design aims to conserve energy and resources while supporting occupants.",
+    "icon": "🌿"
+  },
+  "SchoeneckerHall": {
+    "heading": "Sustainable campus housing",
+    "text": "Schoenecker Hall North has LEED Silver certification, an example of applying sustainability standards to student residences.",
+    "icon": "🌿"
+  }
+}

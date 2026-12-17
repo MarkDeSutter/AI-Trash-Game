@@ -1,0 +1,102 @@
+[
+  {
+    "q": "What does LEED stand for, and why does it matter for sustainable buildings?",
+    "a": "Lead in Energy Excellent Data",
+    "b": "Leadership in Energy and Environmental Design",
+    "c": "Land & Energy Employment Development",
+    "d": "Land Efficiency Engineering & Design",
+    "ans": "b",
+    "exp": "LEED stands for Leadership in Energy and Environmental Design. It is a widely used green-building rating system that recognizes sustainability features and practices.",
+    "id": "Q01"
+  },
+  {
+    "q": "What is the LEED certification of Frey Hall?",
+    "a": "Silver",
+    "b": "Gold",
+    "c": "Bronze",
+    "d": "Platinum",
+    "ans": "d",
+    "exp": "Frey Hall earned LEED Platinum certification and includes energy-efficient features and an extensive vegetated roof.",
+    "id": "Q02"
+  },
+  {
+    "q": "How much rainwater can Schoenecker Center hold in its underground tank?",
+    "a": "50,000 gallons",
+    "b": "140,080 gallons",
+    "c": "241,000 gallons",
+    "d": "500,400 gallons",
+    "ans": "c",
+    "exp": "Schoenecker Center has a 241,000-gallon underground cistern to collect rainwater for reuse. This is less than half the volume of a typical Olympic-size swimming pool.",
+    "id": "Q03"
+  },
+  {
+    "q": "What is the LEED certification level of Schoenecker Hall North?",
+    "a": "Silver",
+    "b": "Gold",
+    "c": "Bronze",
+    "d": "Platinum",
+    "ans": "a",
+    "exp": "Schoenecker Hall North has LEED Silver certification.",
+    "id": "Q04"
+  },
+  {
+    "q": "What environmentally friendly feature is on Frey Hall's roof?",
+    "a": "1,000 sq. ft greenhouse",
+    "b": "Water-Recycled Swimming Pool",
+    "c": "8,000+ sq. ft of vegetation",
+    "d": "Wind-Turbine powering ~30% of Frey's electricity",
+    "ans": "c",
+    "exp": "Frey Hall includes more than 8,000 square feet of vegetated roof area.",
+    "id": "Q05"
+  },
+  {
+    "q": "What percentage of construction waste was recycled during the Schoenecker Center project?",
+    "a": "25",
+    "b": "40",
+    "c": "67",
+    "d": "80",
+    "ans": "d",
+    "exp": "The Schoenecker Center construction recycled 80% of its construction waste, supporting its LEED Gold certification.",
+    "id": "Q06"
+  },
+  {
+    "q": "What energy asset is Brady Hall best known for?",
+    "a": "Biophilic Garden",
+    "b": "Photovoltaic Solar Panels",
+    "c": "Rainwater harvesting",
+    "d": "Eco Ground Source Heat Pumps",
+    "ans": "b",
+    "exp": "Brady Hall was an early milestone in campus solar power: the first photovoltaic panels were installed there in 2012.",
+    "id": "Q07"
+  },
+  {
+    "q": "Which sustainability strategies were part of the Anderson Student Center project?",
+    "a": "Water Management conserves 42.5% of its water",
+    "b": "98% efficient boiler compared to the 90% building code",
+    "c": "Reuse of materials from the O’Shaughnessy Hall demolition",
+    "d": "All of the above",
+    "ans": "d",
+    "exp": "Anderson Student Center earned LEED Gold, with sustainability strategies spanning energy, water conservation and material reuse.",
+    "id": "Q08"
+  },
+  {
+    "q": "Which energy-research initiative has expanded near Owens Science Hall?",
+    "a": "Center for Microgrid Research",
+    "b": "Hydrolic Power Systems",
+    "c": "Solar Power Research",
+    "d": "Nuclear Energy Research",
+    "ans": "a",
+    "exp": "St. Thomas advances microgrid research through its Center for Microgrid Research and expansion facilities adjacent to Owens Science Hall. Microgrids improve electricity reliability and resiliency.",
+    "id": "Q09"
+  },
+  {
+    "q": "What is the minimum LEED certification St. Thomas requires for newly constructed buildings over 25,000 square feet?",
+    "a": "Silver",
+    "b": "Gold",
+    "c": "Bronze",
+    "d": "Platinum",
+    "ans": "a",
+    "exp": "University policy requires at least LEED Silver certification for newly constructed buildings larger than 25,000 square feet.",
+    "id": "Q10"
+  }
+]

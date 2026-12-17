@@ -1,651 +1,259 @@
 (() => {
-  "use strict";
-
-  const $ = (id) => document.getElementById(id);
-  const screens = ["route-screen", "pacman-screen", "end-screen"];
-
-  let state = null;
-  let map = null;
-  let mapLayers = [];
-  let busy = false;
-
-  let pac = null;
-  let pacResults = null;
-  let pacSending = false;
-
-  // ============================================================
-  // MAP SETTINGS
-  // ============================================================
-
-  // Larger padding = more space around campus buildings.
-  // Smaller padding = buildings closer to map edges.
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const STAGES = ['welcome','pre_review','briefing','route','building','pacman','results','post_review'];
+  // Map preferences. Positive ZOOM_ADJUSTMENT moves closer but may clip edge buildings.
   const MAP_PADDING_PIXELS = 30;
-
-  // Positive = zoom closer.
-  // Negative = zoom farther out.
-  // Zero = automatically fit all buildings.
   const MAP_ZOOM_ADJUSTMENT = 0;
+  const TILE_OPACITY = 0.35;
+  const DELTA = {UP:[1,0],DOWN:[-1,0],LEFT:[0,-1],RIGHT:[0,1]};
+  const KEYS = {ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',w:'UP',a:'LEFT',s:'DOWN',d:'RIGHT'};
+  let state=null, map=null, mapLayers=[], busy=false, pac=null, pacResults=null, pacSending=false;
+  let htmlQuizAnswers={pre:{},post:{}};
 
-  // ============================================================
-  // PACMAN MOVEMENT SETTINGS
-  // ============================================================
-
-  const DELTA = {
-    UP: [1, 0],
-    DOWN: [-1, 0],
-    LEFT: [0, -1],
-    RIGHT: [0, 1],
-  };
-
-  const KEYS = {
-    ArrowUp: "UP",
-    ArrowDown: "DOWN",
-    ArrowLeft: "LEFT",
-    ArrowRight: "RIGHT",
-    w: "UP",
-    a: "LEFT",
-    s: "DOWN",
-    d: "RIGHT",
-  };
-
-  // ============================================================
-  // GENERAL UI FUNCTIONS
-  // ============================================================
-
-  function notice(text) {
-    $("notice").textContent = text || "";
-  }
-
-  function screen(name) {
-    screens.forEach((id) => {
-      $(id).hidden = id !== name;
-    });
-  }
-
-  async function api(path, data) {
-    const opts =
-      data === undefined
-        ? {}
-        : {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-          };
-
-    const rsp = await fetch(path, opts);
-
-    if (!rsp.ok) {
-      throw new Error(
-        `Request ${path} failed (${rsp.status}): ${await rsp.text()}`,
-      );
+  function notice(text='') { $('notice').textContent=text; }
+  function show(phase) { STAGES.forEach(id=>$(id).hidden=id!==phase); }
+  function topOfPage() { window.scrollTo({top:0,behavior:'instant'}); }
+  async function api(path,data) {
+    const opts=data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)};
+    const res=await fetch(path,opts);
+    if(!res.ok){
+      let text;
+      try {const result=await res.json();text=result.error;}catch{ text=await res.text(); }
+      throw new Error(text||`Request failed (${res.status})`);
     }
-
-    return rsp.json();
+    return res.json();
+  }
+  async function act(path,data){
+    if(busy)return;
+    busy=true;notice();
+    try{render(await api(path,data));}
+    catch(error){notice(error.message);}
+    finally{busy=false;}
   }
 
-  // ============================================================
-  // LEAFLET MAP VIEW
-  // ============================================================
-
-  // This is the ONLY function that controls map zoom.
-  function updateMapView(s) {
-    if (!map || !s) return;
-
-    const coords = Object.values(s.buildings).map((b) => [b.lat, b.lng]);
-
-    if (!coords.length) return;
-
-    // Geographic boundaries of all campus buildings.
-    const bounds = L.latLngBounds(coords);
-
-    // Refresh Leaflet's understanding of the map dimensions.
-    map.invalidateSize({
-      pan: false,
-    });
-
-    // Automatically fit all buildings inside the map.
-    map.fitBounds(bounds, {
-      animate: false,
-      padding: [MAP_PADDING_PIXELS, MAP_PADDING_PIXELS],
-    });
-
-    // Apply additional manual zoom.
-    if (MAP_ZOOM_ADJUSTMENT !== 0) {
-      map.setZoom(map.getZoom() + MAP_ZOOM_ADJUSTMENT, {
-        animate: false,
-      });
+  function quizNode(q,i,selected,correction) {
+    const question=document.createElement('fieldset');question.className='question';
+    const legend=document.createElement('legend');
+    const no=document.createElement('span');no.className='num';no.textContent=`${i+1}.`;
+    legend.append(no,document.createTextNode(q.q));question.append(legend);
+    for(const letter of ['a','b','c','d']) {
+      const label=document.createElement('label');label.className='option';
+      const radio=document.createElement('input');radio.type='radio';radio.name=`answer-${q.id}`;radio.value=letter;
+      radio.checked=selected===letter;
+      radio.disabled=Boolean(correction);
+      if(correction){label.classList.add('locked');
+        if(letter===correction.correct)label.classList.add('correct');
+        else if(letter===selected && letter!==correction.correct)label.classList.add('incorrect');
+      }
+      label.append(radio,document.createTextNode(q[letter]));question.append(label);
+    }
+    if(correction){
+      const result=document.createElement('p');result.className='feedback';
+      const strong=document.createElement('strong');strong.textContent=selected===correction.correct?'Correct! ':'Correct answer: '+correction.correct.toUpperCase()+'. ';
+      result.append(strong,document.createTextNode(correction.exp));question.append(result);
+    }
+    return question;
+  }
+  function drawQuiz(target,qs,responses,corrections,which) {
+    const parent=$(target);parent.replaceChildren();
+    const byId=new Map((corrections||[]).map(a=>[a.id,a]));
+    qs.forEach((q,i)=>parent.append(quizNode(q,i,responses?.[q.id],byId.get(q.id))));
+    if(which){
+      const btn=$('submit-'+which);
+      function update(){
+        const answerSet=getAnswers(target,qs);
+        htmlQuizAnswers[which]=answerSet;
+        btn.disabled=Object.keys(answerSet).length!==qs.length;
+      }
+      parent.addEventListener('change',update,{once:false});
+      update();
     }
   }
-
-  // ============================================================
-  // INITIALIZE LEAFLET
-  // ============================================================
-
-  function initMap() {
-    if (map) return;
-
-    if (typeof L === "undefined") {
-      throw new Error(
-        "Map library could not load. Check your internet connection.",
-      );
+  function getAnswers(container,qs){
+    const a={};
+    for(const q of qs){
+      const answer=$(container).querySelector(`input[name="answer-${q.id}"]:checked`);
+      if(answer)a[q.id]=answer.value;
     }
+    return a;
+  }
 
-    map = L.map("map", {
-      dragging: false,
-      scrollWheelZoom: false,
-      doubleClickZoom: false,
-      touchZoom: false,
-      boxZoom: false,
-      keyboard: false,
-      zoomControl: false,
-
-      // Allows small zoom increments like 0.1 or 0.2.
-      zoomSnap: 0.1,
-
-      attributionControl: true,
-    });
-
-    // OpenStreetMap background.
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
-      opacity:0.25,
+  function initMap(s){
+    if(map)return;
+    if(typeof L==='undefined')throw new Error('Cannot load Leaflet. Check your internet connection.');
+    map=L.map('map',{dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,
+      boxZoom:false,keyboard:false,zoomControl:false,zoomSnap:0.1,attributionControl:true});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      opacity:TILE_OPACITY,maxZoom:19
     }).addTo(map);
-
-    // Update the map's dimensions if the browser resizes.
-    window.addEventListener("resize", () => {
-      if (map && state && !$("route-screen").hidden) {
-        updateMapView(state);
-      }
+    updateMapView(s);
+    window.addEventListener('resize',()=>{
+      if(map&&state&&!$('route').hidden)updateMapView(state);
     });
   }
-
-  // ============================================================
-  // DRAW GRAPH
-  // ============================================================
-
-  function drawMap(s) {
-    initMap();
-
-    // Remove previously drawn graph elements.
-    mapLayers.forEach((layer) => {
-      map.removeLayer(layer);
-    });
-
-    mapLayers = [];
-
-    const add = (layer) => {
-      layer.addTo(map);
-      mapLayers.push(layer);
-      return layer;
-    };
-
-    const coords = (name) => [s.buildings[name].lat, s.buildings[name].lng];
-
-    // ==========================================================
-    // DRAW ACTIVE EDGES
-    // ==========================================================
-
-    for (const e of s.edges) {
-      add(
-        L.polyline([coords(e.source), coords(e.target)], {
-          color: "#455b4f",
-          weight: 4,
-          opacity: 0.85,
-          interactive: false,
-        }),
-      );
-
-      // Calculate midpoint for the edge cost label.
-      const mid = [
-        (s.buildings[e.source].lat + s.buildings[e.target].lat) / 2,
-
-        (s.buildings[e.source].lng + s.buildings[e.target].lng) / 2,
-      ];
-
-      // Display edge travel cost.
-      add(
-        L.marker(mid, {
-          interactive: false,
-
-          icon: L.divIcon({
-            className: "edge-text",
-            html: String(e.cost),
-            iconSize: [22, 16],
-            iconAnchor: [11, 8],
-          }),
-        }),
-      );
+  // Single controlled place for map fit and zoom.
+  function updateMapView(s){
+    if(!map||!s)return;
+    const coords=Object.values(s.buildings).map(b=>[b.lat,b.lng]);
+    if(!coords.length)return;
+    const bounds=L.latLngBounds(coords);
+    map.invalidateSize({pan:false});
+    map.fitBounds(bounds,{animate:false,padding:[MAP_PADDING_PIXELS,MAP_PADDING_PIXELS]});
+    if(MAP_ZOOM_ADJUSTMENT!==0)map.setZoom(map.getZoom()+MAP_ZOOM_ADJUSTMENT,{animate:false});
+  }
+  function drawMap(s){
+    initMap(s);
+    mapLayers.forEach(layer=>map.removeLayer(layer));mapLayers=[];
+    const add=layer=>{layer.addTo(map);mapLayers.push(layer);return layer;};
+    const coord=id=>[s.buildings[id].lat,s.buildings[id].lng];
+    for(const e of s.edges){
+      add(L.polyline([coord(e.source),coord(e.target)],{color:'#455b4f',weight:4,opacity:.85,interactive:false}));
+      const mid=[(s.buildings[e.source].lat+s.buildings[e.target].lat)/2,
+        (s.buildings[e.source].lng+s.buildings[e.target].lng)/2];
+      add(L.marker(mid,{interactive:false,icon:L.divIcon({className:'edge-text',html:String(e.cost),iconSize:[23,16],iconAnchor:[11,8]})}));
     }
-
-    // ==========================================================
-    // DRAW REMOVED EDGES
-    // ==========================================================
-
-    // Attacked edges stay red but are not traversable.
-    for (const [a, b] of s.removed) {
-      add(
-        L.polyline([coords(a), coords(b)], {
-          color: "#c94254",
-          weight: 5,
-          opacity: 0.5,
-          dashArray: "7 7",
-          interactive: false,
-        }),
-      );
-
-      const mid = [
-        (s.buildings[a].lat + s.buildings[b].lat) / 2,
-
-        (s.buildings[a].lng + s.buildings[b].lng) / 2,
-      ];
-
-      // Mark removed edges with an X.
-      add(
-        L.marker(mid, {
-          interactive: false,
-
-          icon: L.divIcon({
-            className: "edge-text",
-            html: "✕",
-            iconSize: [20, 16],
-            iconAnchor: [10, 8],
-          }),
-        }),
-      );
+    for(const [a,b] of s.removed){
+      add(L.polyline([coord(a),coord(b)],{color:'#c94254',weight:5,opacity:.6,dashArray:'7 7',interactive:false}));
+      const mid=[(s.buildings[a].lat+s.buildings[b].lat)/2,(s.buildings[a].lng+s.buildings[b].lng)/2];
+      add(L.marker(mid,{interactive:false,icon:L.divIcon({className:'edge-text',html:'✕',iconSize:[20,16],iconAnchor:[10,8]})}));
     }
-
-    // ==========================================================
-    // DRAW BUILDING NODES
-    // ==========================================================
-
-    for (const [id, b] of Object.entries(s.buildings)) {
-      const current = id === s.current;
-
-      const canMove = s.available.includes(id);
-
-      const visited = !s.unvisited.includes(id);
-
-      // Building colors.
-      const fill = current
-        ? "#e8af40"
-        : canMove
-          ? "#48ba92"
-          : visited
-            ? "#adb6af"
-            : "#5d84b4";
-
-      const marker = add(
-        L.circleMarker([b.lat, b.lng], {
-          radius: current ? 18 : canMove ? 16 : 14,
-
-          weight: canMove ? 4 : 2,
-
-          color: canMove ? "#ffffff" : "#fff",
-
-          fillColor: fill,
-
-          fillOpacity: 1,
-
-          interactive: canMove,
-
-          bubblingMouseEvents: false,
-        }),
-      );
-
-      // Display full building name.
-      marker.bindTooltip(b.name, {
-        permanent: true,
-        direction: "top",
-        offset: [0, -9],
-        className: "node-label",
-        interactive: false,
-      });
-
-      // Make valid neighboring buildings clickable.
-      if (canMove) {
-        marker.on("click", () => {
-          chooseBuilding(id);
-        });
-
-        marker.getElement()?.setAttribute("role", "button");
-      }
+    for(const [id,b] of Object.entries(s.buildings)){
+      const current=id===s.current,canMove=s.available.includes(id),visited=!s.unvisited.includes(id);
+      const fill=current?'#e8af40':canMove?'#48ba92':visited?'#adb6af':'#5d84b4';
+      const marker=add(L.circleMarker([b.lat,b.lng],{
+        radius:current?16:canMove?14:12,weight:canMove?5:3,color:'#fff',fillColor:fill,
+        fillOpacity:1,interactive:canMove,bubblingMouseEvents:false
+      }));
+      marker.bindTooltip(b.name,{permanent:true,direction:'top',offset:[0,-9],className:'node-label',interactive:false});
+      if(canMove)marker.on('click',()=>chooseBuilding(id));
     }
   }
+  async function chooseBuilding(id){
+    if(busy||state?.phase!=='route'||!state.available.includes(id))return;
+    await act('/api/move',{building:id});
+  }
 
-  // ============================================================
-  // RENDER GAME STATE
-  // ============================================================
-
-  function render(s) {
-    state = s;
-
-    // Update score.
-    $("score").textContent = s.total_score;
-
-    // Update current building.
-    $("location").textContent = s.current_name;
-
-    // Update campus progress.
-    $("progress-label").textContent = `${s.visited} / ${s.required} visited`;
-
-    $("percentage").textContent = `${
-      s.required ? Math.round((100 * s.visited) / s.required) : 100
-    }%`;
-
-    $("progress-fill").style.width =
-      (s.required ? (100 * s.visited) / s.required : 100) + "%";
-
-    $("remaining").textContent = `${s.remaining} building${
-      s.remaining === 1 ? "" : "s"
-    } remaining`;
-
-    // ==========================================================
-    // DISPLAY ATTACK INFORMATION
-    // ==========================================================
-
-    const attack = $("attack-alert");
-
-    attack.hidden = !s.last_attack;
-
-    if (s.last_attack) {
-      attack.textContent = `⚠ Route blocked: ${
-        s.buildings[s.last_attack[0]].name
-      } ↔ ${s.buildings[s.last_attack[1]].name}`;
-    }
-
-    // ==========================================================
-    // DETERMINE ACTIVE SCREEN
-    // ==========================================================
-
-    if (s.pending_pacman) {
-      screen("pacman-screen");
-
-      startPacman();
-    } else if (s.finished) {
-      screen("end-screen");
-
-      $("end-heading").textContent = s.won
-        ? "All buildings visited!"
-        : "Route ended";
-
-      $("end-score").textContent = s.total_score;
-
-      $("end-message").textContent = s.won
-        ? "You completed the campus challenge. Lower scores mean a more efficient trip."
-        : `Could not reach all buildings before the route ended. ${s.remaining} remaining.`;
-    } else {
-      screen("route-screen");
-
+  function render(s){
+    state=s;notice();show(s.phase);
+    if(s.phase==='welcome'){
+      drawQuiz('pre-quiz',s.quiz,htmlQuizAnswers.pre,null,'pre');
+    }else if(s.phase==='pre_review'){
+      $('pre-score').textContent=`You answered ${s.pre.score} of 10 correctly!`;
+      drawQuiz('pre-feedback',s.quiz,s.pre.answers,s.pre.corrections);
+    }else if(s.phase==='route'){
+      $('score').textContent=s.total_score;
+      $('location').textContent=s.current_name;
+      $('progress-label').textContent=`${s.visited} / ${s.required} visited`;
+      const rate=s.required?100*s.visited/s.required:100;
+      $('percentage').textContent=Math.round(rate)+'%';
+      $('progress-fill').style.width=rate+'%';
+      $('remaining').textContent=`${s.remaining} building${s.remaining===1?'':'s'} remaining`;
+      $('attack-alert').hidden=!s.last_attack;
+      if(s.last_attack){
+        $('attack-alert').textContent=`⚠ Route blocked: ${s.buildings[s.last_attack[0]].name} ↔ ${s.buildings[s.last_attack[1]].name}`;
+      }
       drawMap(s);
-
-      // Recalculate the map when returning from Pacman
-      // or when displaying the route screen.
-      setTimeout(() => {
-        if (!$("route-screen").hidden && state === s) {
-          updateMapView(s);
-        }
-      }, 30);
+      setTimeout(()=>{if(state===s&&!$('route').hidden)updateMapView(s);},40);
+    }else if(s.phase==='building'){
+      const lesson=s.lesson;
+      $('lesson-name').textContent=lesson.name;
+      $('lesson-heading').textContent=lesson.heading;
+      $('lesson-icon').textContent=lesson.icon;
+      $('lesson-text').textContent=lesson.text;
+      $('lesson-type').textContent=lesson.role||'Campus sustainability';
+      $('lesson-year').textContent=lesson.year?`Milestone or opening year: ${lesson.year}`:'';
+      $('leed-block').hidden=!lesson.leed;
+      $('leed-level').textContent=lesson.feature;
+    }else if(s.phase==='pacman'){
+      startPacman(s.pacman);
+    }else if(s.phase==='results'){
+      $('end-heading').textContent=s.won?'Awesome job! You completed the route.':'Great effort! Your shift has ended.';
+      $('end-detail').textContent=s.won?'You visited every sustainable campus stop!':`You reached ${s.visited} of ${s.required} campus stops before the routes or turns ran out.`;
+      $('end-score').textContent=s.total_score;
+      $('end-route-cost').textContent=s.route_score;
+      $('end-pac-penalty').textContent='+'+s.pacman_penalty;
+      $('end-visited').textContent=`${s.visited} / ${s.required}`;
+      drawQuiz('post-quiz',s.quiz,htmlQuizAnswers.post,null,'post');
+    }else if(s.phase==='post_review'){
+      const before=s.pre?.score ?? 0,after=s.post?.score ?? 0,diff=after-before;
+      $('before-score').textContent=before+'/10';
+      $('after-score').textContent=after+'/10';
+      $('knowledge-change').textContent=(diff>=0?'+':'')+diff;
+      drawQuiz('post-feedback',s.quiz,s.post.answers,s.post.corrections);
     }
+    topOfPage();
   }
 
-  // ============================================================
-  // BUILDING SELECTION
-  // ============================================================
-
-  async function chooseBuilding(id) {
-    if (busy || !state?.available.includes(id)) {
-      return;
-    }
-
-    busy = true;
-
-    notice("");
-
-    try {
-      render(
-        await api("/api/move", {
-          building: id,
-        }),
-      );
-    } catch (e) {
-      notice(e.message);
-    } finally {
-      busy = false;
-    }
-  }
-
-  // ============================================================
-  // START PACMAN
-  // ============================================================
-
-  async function startPacman() {
-    pacResults = null;
-
-    pacSending = false;
-
-    $("pac-results").hidden = true;
-
-    try {
-      const p = await api("/api/pacman");
-
-      pac = {
-        ...p,
-        trash: new Set(p.trash),
-        moves: 0,
-      };
-
-      renderPacman();
-    } catch (e) {
-      notice(e.message);
-    }
-  }
-
-  // ============================================================
-  // PACMAN MOVEMENT
-  // ============================================================
-
-  function legal(pos, dir) {
-    const r = Math.floor(pos / pac.grid);
-
-    const c = pos % pac.grid;
-
-    const [dr, dc] = DELTA[dir];
-
-    return r + dr >= 0 && r + dr < pac.grid && c + dc >= 0 && c + dc < pac.grid;
-  }
-
-  function won() {
-    return pac.pos === pac.grid * pac.grid - 1 && pac.trash.size === 0;
-  }
-
-  function movePacman(dir) {
-    if (!pac || pacSending || pacResults || !legal(pac.pos, dir) || won()) {
-      return;
-    }
-
-    const r = Math.floor(pac.pos / pac.grid) + DELTA[dir][0];
-
-    const c = (pac.pos % pac.grid) + DELTA[dir][1];
-
-    pac.pos = r * pac.grid + c;
-
-    pac.trash.delete(pac.pos);
-
-    pac.moves++;
-
+  // Pacman preserves teammate's 10x10 movement rules.
+  function startPacman(board){
+    $('pac-results').hidden=true;
+    pacSending=false;
+    pacResults=null;
+    pac={...board,trash:new Set(board.trash),moves:0};
+    // Visual split only: collected items behave identically.
+    pac.recycle=new Set([...pac.trash].sort((a,b)=>a-b).filter((_,i)=>i%2===0));
     renderPacman();
-
-    if (won()) {
-      finishPacman();
+  }
+  function legal(pos,dir){
+    const n=pac.grid,r=Math.floor(pos/n),c=pos%n,change=DELTA[dir];
+    return !!change&&r+change[0]>=0&&r+change[0]<n&&c+change[1]>=0&&c+change[1]<n;
+  }
+  function pacWon(){return pac.pos===pac.grid*pac.grid-1&&pac.trash.size===0;}
+  function movePacman(dir){
+    if(!pac||pacSending||pacResults||pacWon()||!legal(pac.pos,dir))return;
+    const [dr,dc]=DELTA[dir],r=Math.floor(pac.pos/pac.grid)+dr,c=pac.pos%pac.grid+dc;
+    pac.pos=r*pac.grid+c;
+    pac.trash.delete(pac.pos);
+    pac.moves++;
+    renderPacman();
+    if(pacWon())finishPacman();
+  }
+  function renderPacman(){
+    if(!pac)return;
+    const grid=$('pac-grid');grid.style.gridTemplateColumns=`repeat(${pac.grid},1fr)`;grid.replaceChildren();
+    for(let r=pac.grid-1;r>=0;r--)for(let c=0;c<pac.grid;c++){
+      const id=r*pac.grid+c,cell=document.createElement('div');
+      cell.className='pac-cell'+(id===pac.grid*pac.grid-1?' exit':'');
+      cell.textContent=id===pac.pos?'🟡':pac.trash.has(id)?(pac.recycle.has(id)?'♻️':'🗑️'):
+        id===pac.grid*pac.grid-1?'🚪':'';
+      grid.append(cell);
     }
+    $('pac-status').textContent=`Moves: ${pac.moves}   •   Items left: ${pac.trash.size}`;
+    document.querySelectorAll('#pad button').forEach(b=>b.disabled=pacWon()||!legal(pac.pos,b.dataset.dir));
+  }
+  async function finishPacman(){
+    if(!pac||pacSending)return;
+    pacSending=true;
+    $('pac-status').textContent='Challenge complete! Saving results...';
+    try{
+      pacResults=await api('/api/pacman/finish',{moves:pac.moves,turn:pac.turn});
+      $('pac-status').textContent='All items collected!';
+      const res=pacResults.round;
+      $('pac-summary').textContent=`Your moves: ${res.moves} · Optimal: ${res.optimal_cost} · Penalty: +${res.penalty}`;
+      $('pac-results').hidden=false;
+    }catch(err){notice(err.message);pacSending=false;}
   }
 
-  // ============================================================
-  // RENDER PACMAN BOARD
-  // ============================================================
-
-  function renderPacman() {
-    if (!pac) return;
-
-    const grid = $("pac-grid");
-
-    grid.style.gridTemplateColumns = `repeat(${pac.grid},1fr)`;
-
-    grid.replaceChildren();
-
-    for (let r = pac.grid - 1; r >= 0; r--) {
-      for (let c = 0; c < pac.grid; c++) {
-        const id = r * pac.grid + c;
-
-        const cell = document.createElement("div");
-
-        cell.className =
-          "pac-cell" + (id === pac.grid * pac.grid - 1 ? " exit" : "");
-
-        cell.textContent =
-          id === pac.pos
-            ? "🟡"
-            : pac.trash.has(id)
-              ? "🗑️"
-              : id === pac.grid * pac.grid - 1
-                ? "🚪"
-                : "";
-
-        grid.appendChild(cell);
-      }
-    }
-
-    $("pac-status").textContent =
-      `Moves: ${pac.moves}   •   Trash left: ${pac.trash.size}`;
-
-    document.querySelectorAll("#pad button").forEach((b) => {
-      b.disabled = won() || !legal(pac.pos, b.dataset.dir);
-    });
-  }
-
-  // ============================================================
-  // FINISH PACMAN
-  // ============================================================
-
-  async function finishPacman() {
-    if (!pac || pacSending) return;
-
-    pacSending = true;
-
-    $("pac-status").textContent = "Challenge complete! Saving result...";
-
-    try {
-      pacResults = await api("/api/pacman/finish", {
-        moves: pac.moves,
-        turn: pac.turn,
-      });
-
-      $("pac-status").textContent = "All trash collected!";
-
-      $("pac-summary").textContent =
-        `Your moves: ${pacResults.moves} · ` +
-        `Optimal: ${pacResults.optimal_cost} · ` +
-        `Penalty: +${pacResults.penalty}`;
-
-      $("pac-results").hidden = false;
-    } catch (e) {
-      pacSending = false;
-
-      notice(e.message);
-    }
-  }
-
-  // ============================================================
-  // CONTINUE ROUTE AFTER PACMAN
-  // ============================================================
-
-  $("continue").addEventListener("click", () => {
-    if (pacResults) {
-      pac = null;
-
-      render(pacResults.state);
-    }
+  $('submit-pre').addEventListener('click',()=>act('/api/pre-quiz',{answers:htmlQuizAnswers.pre}));
+  $('to-briefing').addEventListener('click',()=>act('/api/continue',{}));
+  $('launch-game').addEventListener('click',()=>act('/api/continue',{}));
+  $('to-pacman').addEventListener('click',()=>act('/api/continue',{}));
+  $('submit-post').addEventListener('click',()=>act('/api/post-quiz',{answers:htmlQuizAnswers.post}));
+  $('continue-route').addEventListener('click',()=>{if(pacResults){pac=null;render(pacResults.state);}});
+  $('play-again').addEventListener('click',async()=>{
+    if(!confirm('Start another route with fresh edges and costs?'))return;
+    htmlQuizAnswers.post={};
+    await act('/api/play-again',{});
   });
-
-  // ============================================================
-  // PACMAN BUTTON CONTROLS
-  // ============================================================
-
-  document.querySelectorAll("#pad button").forEach((b) => {
-    b.addEventListener("click", () => {
-      movePacman(b.dataset.dir);
-    });
+  $('help').addEventListener('click',()=>$('context-dialog').showModal());
+  for(const id of ['close-help','ack-help'])$(id).addEventListener('click',()=>$('context-dialog').close());
+  document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('click',()=>movePacman(b.dataset.dir)));
+  document.addEventListener('keydown',e=>{
+    if($('pacman').hidden||!pac||e.target instanceof HTMLInputElement)return;
+    const dir=KEYS[e.key]||KEYS[e.key.toLowerCase()];
+    if(dir){e.preventDefault();movePacman(dir);}
   });
-
-  // ============================================================
-  // PACMAN KEYBOARD CONTROLS
-  // ============================================================
-
-  document.addEventListener("keydown", (e) => {
-    if (
-      $("pacman-screen").hidden ||
-      !pac ||
-      e.target instanceof HTMLInputElement
-    ) {
-      return;
-    }
-
-    const dir = KEYS[e.key] || KEYS[e.key.toLowerCase()];
-
-    if (dir) {
-      e.preventDefault();
-
-      movePacman(dir);
-    }
-  });
-
-  // ============================================================
-  // START NEW ROUTE GAME
-  // ============================================================
-
-  async function newGame() {
-    if (
-      !confirm(
-        "Start a brand new route with new edges and costs? Your current progress will be lost.",
-      )
-    ) {
-      return;
-    }
-
-    busy = true;
-
-    notice("");
-
-    pac = null;
-
-    try {
-      render(await api("/api/new", {}));
-    } catch (e) {
-      notice(e.message);
-    } finally {
-      busy = false;
-    }
-  }
-
-  // ============================================================
-  // BUTTON EVENT LISTENERS
-  // ============================================================
-
-  $("restart").addEventListener("click", newGame);
-
-  $("play-again").addEventListener("click", newGame);
-
-  // ============================================================
-  // INITIAL GAME LOAD
-  // ============================================================
-
-  api("/api/state")
-    .then(render)
-    .catch((e) => {
-      notice(e.message);
-    });
+  api('/api/state').then(render).catch(err=>notice(err.message));
 })();
