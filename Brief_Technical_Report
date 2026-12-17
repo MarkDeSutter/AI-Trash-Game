@@ -1,9 +1,22 @@
-The first AI technique we used from chapter one implemented the search.py in which we used the problem class
-and the A* search to find the most optimal path to compare user scores to. 
-The second AI technique we used came from games.py in which we implemented a stochastic game in which the AI will get rid of paths against 
-the user to try and get them to take a longer route. We use multiple different datasets here to get various information about each building.
-such as ust_building_coordinates.csv to accurately map the buildings onto our game and used ust_campus_resources.csv and ust_energy_assets.csv
-to use as a building block for some of the questions asked during the game. During the adversarial game the user is prompted different questions during 
-[insert when questions happen], to help them better understand the available resources at different campus buildings.
-The third AI technique we used came from [insert file name] in which we implemented the [insert inherited class name], to run two different simulations
-using different sampling techniques ([insert sampling techniques used]) to simulate real games and possible outcomes. [insert an example of simulation results]
+Techniques Used
+- Exam 1: Used A* on the Pacman board to get an optimal path that is compared to the user. Used search.py.
+- Exam 2: Used adversarial search to chance force a user into a worse path by closing the best path. Used games.py.
+- Exam 3: Used a bayesian network to add complexity to chance of a best path being blocked. Used bayesian.py.
+
+Dataset Usage
+- ust_building_coordinates to map building on the route
+- ust_campus_resources and ust_energy_assets as building blocks for questions.
+
+Simulation Results
+
+| Strategy | Runs | Success | Average score* | Best* | Worst* | Std. dev.* |
+|---|---:|---:|---:|---:|---:|---:|
+| Random legal move | 200 | 9.0% (18) | 73.61 | 42.00 | 109.00 | 20.44 |
+| Expectimax | 200 | 87.5% (175) | 53.99 | 25.00 | 102.00 | 13.83 |
+
+
+Learning Features  
+Before the game we ask 10 questions about sustainability on campus, then throughout the game with give different information on LEED, campus building, etc to teach them about sustainability on campus.
+
+Tests  
+We didn't make any formal unit tests, and instead opted to test by checking our code worked whilst going through development. The 2 required test are in test_baysian.py
