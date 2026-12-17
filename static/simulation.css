@@ -1,0 +1,74 @@
+.simulation-entry {
+  width: 100%;
+}
+
+.simulation-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+
+.simulation-back {
+  border: 1px solid #c1d4c8;
+  color: #20765e;
+  background: white;
+  padding: 11px 15px;
+  border-radius: 11px;
+  font-weight: 700;
+}
+
+.simulation-status {
+  color: #20765e;
+  font-weight: 700;
+}
+
+.simulation-table-wrap {
+  overflow-x: auto;
+  margin: 24px 0 12px;
+}
+
+.simulation-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.simulation-table th,
+.simulation-table td {
+  border-bottom: 1px solid #dee7df;
+  padding: 11px 9px;
+  white-space: nowrap;
+}
+
+.simulation-table th {
+  color: #20765e;
+  font-size: 13px;
+}
+
+.simulation-download {
+  display: inline-block;
+  margin: 8px 0 16px;
+  color: #20765e;
+  font-weight: 750;
+}
+
+.simulation-seeds {
+  margin-top: 12px;
+}
+
+.simulation-seeds summary {
+  cursor: pointer;
+  color: #20765e;
+  font-weight: 700;
+}
+
+.simulation-seeds pre {
+  max-height: 340px;
+  overflow: auto;
+  padding: 14px;
+  background: #f5f8f4;
+  border-radius: 10px;
+  font-size: 12px;
+}

@@ -1,0 +1,9 @@
+The first AI technique we used from chapter one implemented the search.py in which we used the problem class
+and the A* search to find the most optimal path to compare user scores to. 
+The second AI technique we used came from games.py in which we implemented a stochastic game in which the AI will get rid of paths against 
+the user to try and get them to take a longer route. We use multiple different datasets here to get various information about each building.
+such as ust_building_coordinates.csv to accurately map the buildings onto our game and used ust_campus_resources.csv and ust_energy_assets.csv
+to use as a building block for some of the questions asked during the game. During the adversarial game the user is prompted different questions during 
+[insert when questions happen], to help them better understand the available resources at different campus buildings.
+The third AI technique we used came from [insert file name] in which we implemented the [insert inherited class name], to run two different simulations
+using different sampling techniques ([insert sampling techniques used]) to simulate real games and possible outcomes. [insert an example of simulation results]
