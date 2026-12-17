@@ -6,9 +6,34 @@ from dataclasses import dataclass, replace
 import random
 import pandas as pd
 import networkx as nx
+from bayesian import BayesNet, F, T
 
-ATTACK_PROBABILITY = 0.30
+ATTACK_INTENT_PROBABILITY = 0.30
+ATTACK_SUCCESS_GIVEN_INTENT = 0.90
+ATTACK_SUCCESS_WITHOUT_INTENT = 0.10
+ATTACK_PROBABILITY = (
+    ATTACK_INTENT_PROBABILITY * ATTACK_SUCCESS_GIVEN_INTENT
+    + (1 - ATTACK_INTENT_PROBABILITY) * ATTACK_SUCCESS_WITHOUT_INTENT
+)
 DEPTH_LIMIT = 3
+ATTACK_NETWORK = BayesNet().add(
+    'AttackIntent',
+    [],
+    {(): {T: ATTACK_INTENT_PROBABILITY, F: 1 - ATTACK_INTENT_PROBABILITY}},
+).add(
+    'AttackOccurred',
+    ['AttackIntent'],
+    {
+        (T,): {
+            T: ATTACK_SUCCESS_GIVEN_INTENT,
+            F: 1 - ATTACK_SUCCESS_GIVEN_INTENT,
+        },
+        (F,): {
+            T: ATTACK_SUCCESS_WITHOUT_INTENT,
+            F: 1 - ATTACK_SUCCESS_WITHOUT_INTENT,
+        },
+    },
+)
 
 
 def load_buildings(path):
@@ -28,20 +53,23 @@ def load_buildings(path):
     }
 
 
-def generate_graph(buildings, probability=0.27798):
+def generate_graph(buildings, probability=0.27798, rng=None):
     """Generate a fresh connected Erdos-Renyi graph with min degree >= 2."""
+    rng = random if rng is None else rng
     names = list(buildings)
     if len(names) < 3:
         raise ValueError('At least 3 buildings are required')
     for _ in range(100000):
-        graph = nx.erdos_renyi_graph(len(names), probability)
+        graph = nx.erdos_renyi_graph(
+            len(names), probability, seed=None if rng is random else rng
+        )
         if nx.is_connected(graph) and min(dict(graph.degree()).values()) >= 2:
             break
     else:
         raise RuntimeError('Could not generate a valid campus graph')
     edges = {name: {} for name in names}
     for i, j in graph.edges:
-        cost = random.randint(2, 10)
+        cost = rng.randint(2, 10)
         source, target = names[i], names[j]
         edges[source][target] = cost
         edges[target][source] = cost
@@ -63,9 +91,10 @@ class GameState:
 
 
 class RouteGame:
-    def __init__(self, buildings):
+    def __init__(self, buildings, rng=None):
         self.buildings = buildings
-        self.all_edges = generate_graph(buildings)
+        self.rng = random if rng is None else rng
+        self.all_edges = generate_graph(buildings, rng=self.rng)
         self.initial = GameState(
             current_loc='Library', unvisited=frozenset(buildings.keys() - {'Library'}),
             score=0, edges=self.all_edges, steps=0, path=('Library',)
@@ -197,7 +226,9 @@ class RouteGame:
             replace(state, edges=self.attack(state, edge)), DEPTH_LIMIT))
 
     def determine_attack(self, state):
-        if self.terminal_test(state) or random.random() >= ATTACK_PROBABILITY:
+        if self.terminal_test(state):
+            return state, None
+        if not ATTACK_NETWORK.sample(rng=self.rng)['AttackOccurred']:
             return state, None
         edge = self.choose_attack(state)
         if edge is None:
