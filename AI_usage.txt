@@ -1,0 +1,1 @@
+AI was primarily used to aid in the creation of the front end. The backend was made solely by us.
