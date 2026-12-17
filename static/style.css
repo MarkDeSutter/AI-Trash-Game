@@ -219,7 +219,7 @@ p {
 }
 .mission-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;
   gap: 13px;
   margin: 28px 0;
 }
