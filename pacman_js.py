@@ -36,6 +36,7 @@ PAGE = """<!DOCTYPE html>
   .new { padding: 8px 14px; font-size: 1rem; border: none; border-radius: 8px;
          background: #06d6a0; cursor: pointer; }
 </style>
+<link rel="icon" href="/assets/sust-shield.png"/>
 </head>
 <body>
 <h2>Pacman Trash Board</h2>

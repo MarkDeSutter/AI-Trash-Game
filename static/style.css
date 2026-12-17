@@ -507,33 +507,63 @@ hr {
 }
 /* PACMAN GRID */
 .pac-grid {
-    display: grid;
-    width: 480px;
-    min-width: 480px;
-    max-width: none;
-    grid-auto-rows: 48px;
-    gap: 0;
-    margin: 20px auto;
+  display: grid;
+  width: 560px;
+  min-width: 560px;
+  max-width: none;
+  grid-auto-rows: 56px;
+  gap: 0;
+  margin: 20px auto;
 }
 /* INDIVIDUAL PACMAN SQUARES */
 .pac-cell {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    box-sizing: border-box;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    line-height: 1;
-    overflow: hidden;
-    background: #daf2e5;
-    border: 1px solid #1f5f3f;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+  overflow: hidden;
+  background: #daf2e5;
+  border: 1px solid #1f5f3f;
 }
 .pac-cell.exit {
   background: #c2ecd5;
+}
+.pac-player-icon {
+  width: 42px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+}
+/* RECYCLING AND COMPOST GRID ICONS */
+.pac-item-icon {
+    width: 44px;
+    height: 44px;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+/* RECYCLING AND COMPOST INSTRUCTION ICONS */
+.collection-icon {
+  display: block;
+  width: 100px;
+  height: 110px;
+  object-fit: contain;
+  margin: 0 auto 15px;
+}
+.collection-card {
+  text-align: center;
+}
+.collection-card p {
+  margin-bottom: 14px;
+  line-height: 1.6;
 }
 .pad {
   margin: 20px auto;

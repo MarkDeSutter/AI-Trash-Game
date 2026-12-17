@@ -1,83 +1,414 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Campus Quest | Sustainable St. Thomas</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="/static/style.css">
-  <link rel="stylesheet" href="/static/simulation.css">
-</head>
-<body>
-<main>
-  <p id="notice" aria-live="polite" role="alert"></p>
-  <section id="welcome" class="story-page" hidden>
-    <div class="hero-image"><img src="/assets/library.jpg" alt="University library study space with wooden ceiling and shelves"></div>
-    <div class="story-copy"><span class="eyebrow">SUSTAINABILITY CHALLENGE · CAMPUS QUEST</span><h1>It starts with a little curiosity.</h1>
-      <p>You're a University of St. Thomas student at O'Shaughnessy Library, browsing some sustainability materials after hearing about our campus's sustainable buildings at an Office of Sustainability Initiatives (OSI) event.</p>
-      <p>You start to wonder: how much do you actually know about the buildings you walk past every day?</p><h2>Take the pop quiz!</h2><p class="muted">Choose one bubble for each of the ten questions. You'll get to see what you already know before setting out to learn more.</p>
-    </div>
-    <div class="quiz-card"><div id="pre-quiz"></div><button id="submit-pre" class="primary" disabled type="button">Submit My Answers</button></div>
-  </section>
-  <section id="pre_review" class="story-page narrow" hidden>
-    <span class="eyebrow">POP QUIZ · RESULTS</span><h1>Here's what you know so far.</h1><p id="pre-score" class="score-message"></p>
-    <div class="quiz-card"><div id="pre-feedback"></div></div>
-    <button id="to-briefing" class="primary" type="button">Continue the story →</button>
-  </section>
-  <section id="briefing" class="story-page narrow" hidden>
-    <span class="eyebrow">YOUR NEW MISSION</span><h1>From curious student to campus sustainability helper.</h1>
-    <p>You want to know more. Then you hear there's an open shift helping the campus janitorial team collect trash and recycling from St. Thomas buildings. You decide to pitch in, keep campus clean, and discover what makes each stop sustainable.</p>
-    <div class="mission-grid">
-      <article class="mission-step"><span class="step-num">01</span><h2>Plan your route</h2><p>Start at the Library. Click a connected building to move. Every path has an energy cost, so choose wisely.</p></article>
-      <article class="mission-step"><span class="step-num">02</span><h2>Learn, then collect</h2><p>At each new building, read its sustainability story. Then complete one cleanup round by collecting everything and reaching the exit.</p></article>
-      <article class="mission-step"><span class="step-num">03</span><h2>Watch the clock</h2><p>Routes can be blocked by the adversary. Visit all seven other buildings before your available routes or turns run out. Aim for the lowest score.</p></article>
-    </div>
-    <div class="learn-strip"><img src="/assets/LEED.png" alt="LEED green building design emblem"><p><strong>What does LEED mean?</strong><br>Leadership in Energy and Environmental Design is a rating system for green buildings. St. Thomas aims for at least LEED Silver on newly constructed facilities over 25,000 square feet.</p></div>
-    <div class="types"><article><span class="big-icon" aria-hidden="true">🗑️</span><h3>Trash</h3><p>Collect loose trash from a building's board.</p></article><article><span class="big-icon" aria-hidden="true">♻️</span><h3>Recycling</h3><p>Collect recyclable items too. Both kinds count toward clearing the board.</p></article></div>
-    <p class="muted">On the cleanup board, use WASD, arrow keys, or touch buttons. Collect every item before reaching the green exit. Your penalty is your moves minus the optimal number of moves.</p>
-    <button id="launch-game" class="primary tall" type="button">Got it. Start my shift! →</button>
-  </section>
-  <section id="route" class="layout" hidden>
-    <div class="map-card"><div class="map-head"><div><span class="eyebrow">EXPLORE THE CAMPUS</span><h2>Choose your next stop</h2></div><span class="legend"><i class="dot green"></i> Available <i class="dot amber"></i> You <i class="dot gray"></i> Visited</span></div><div id="map" aria-label="Campus graph with clickable building locations"></div><p class="map-caption">Select a green building. Red dashed routes are permanently blocked.</p></div>
-    <aside class="dashboard"><div class="game-branding"><span class="eyebrow">SUSTAINABILITY CHALLENGE</span><h1>Campus Quest</h1><button id="help" class="text-button" type="button">ⓘ Story &amp; How to Play</button></div>
-      <div class="score-card"><span class="eyebrow">YOUR TOTAL SCORE</span><div id="score" class="score">0</div><small>Lower is better</small></div>
-      <div class="info-card"><span class="eyebrow">CURRENT LOCATION</span><h2 id="location">University Library</h2><hr><span class="eyebrow">CAMPUS PROGRESS</span><div class="progress-label"><strong id="progress-label">0 / 7 visited</strong><span id="percentage">0%</span></div><div class="track"><div id="progress-fill"></div></div><p id="remaining">7 buildings remaining</p></div>
-      <button id="open-simulation" class="primary simulation-entry" type="button">Compare route strategies</button>
-      <div id="attack-alert" class="attack-alert" hidden></div>
-    </aside>
-  </section>
-  <section id="simulation" class="story-page narrow" hidden>
-    <span class="eyebrow">MONTE CARLO COMPARISON</span><h1>Route strategy simulation</h1>
-    <p>Compare random legal moves with expectimax. Both strategies use the same seeded route graphs, attack rolls, Pacman boards, and policy seeds for each scenario.</p>
-    <p class="muted">Attacks use the Bayesian model: AttackIntent has a 30% prior; AttackOccurred is 90% likely given intent and 10% otherwise, for a 34% overall chance. Scores include route cost and Pacman penalty; lower is better. Only successful trials contribute to score averages.</p>
-    <div class="simulation-actions">
-      <button id="run-simulation" type="button" class="primary">Run preset simulation</button>
-      <button id="back-to-game" type="button" class="simulation-back">Back to game</button>
-    </div>
-    <p id="simulation-status" class="simulation-status" role="status" aria-live="polite">Ready to run the preset comparison.</p>
-    <div id="simulation-results" hidden>
-      <div class="simulation-table-wrap"><table class="simulation-table">
-        <thead><tr><th>Strategy</th><th>Runs</th><th>Success</th><th>Average score*</th><th>Best*</th><th>Worst*</th><th>Std. dev.*</th></tr></thead>
-        <tbody id="simulation-summary"></tbody>
-      </table></div>
-      <p class="muted">* Score statistics include successful trials only.</p>
-      <a id="simulation-download" class="simulation-download" href="#">Download per-trial results and seeds (CSV)</a>
-      <details class="simulation-seeds"><summary>Show recorded seeds for all scenarios</summary><pre id="simulation-seed-list"></pre></details>
-    </div>
-  </section>
-  <section id="building" class="story-page narrow" hidden>
-    <span class="eyebrow">YOU'VE ARRIVED · SUSTAINABILITY SPOTLIGHT</span>
-    <div class="spotlight"><div class="spot-heading"><span id="lesson-icon" class="big-icon">🌿</span><div><h1 id="lesson-name">Building</h1><p id="lesson-type" class="pill"></p></div></div><div id="leed-block" class="leed-spot" hidden><img src="/assets/LEED.png" alt="LEED green building emblem"><div><span class="eyebrow">GREEN BUILDING</span><p id="leed-level"></p></div></div><h2 id="lesson-heading"></h2><p id="lesson-text"></p><p id="lesson-year" class="muted"></p></div>
-    <button id="to-pacman" class="primary tall" type="button">Continue to cleanup →</button>
-  </section>
-  <section id="pacman" class="story-page narrow pac-card" hidden><span class="eyebrow">CLEANUP SHIFT · ONE BUILDING</span><h1>Pacman Trash Board</h1><p>Pick up every 🗑️ and ♻️, then reach the 🚪. Move with arrow keys, WASD, or the buttons.</p><p id="pac-status" class="pac-status" aria-live="polite"></p><div id="pac-grid" class="pac-grid"></div><div id="pad" class="pad"><button data-dir="UP" type="button">▲</button><div><button data-dir="LEFT" type="button">◀</button><button data-dir="DOWN" type="button">▼</button><button data-dir="RIGHT" type="button">▶</button></div></div><div id="pac-results" class="success-panel" hidden><h2>Cleanup complete! 🎉</h2><p id="pac-summary"></p><button id="continue-route" class="primary" type="button">Continue your route →</button></div></section>
-  <section id="results" class="story-page narrow" hidden><span class="eyebrow">END OF SHIFT</span><h1 id="end-heading">Awesome job, campus explorer!</h1><p id="end-detail"></p>
-    <div class="results-card"><div><span class="eyebrow">YOUR TOTAL SCORE</span><strong id="end-score"></strong></div><div><span>Route travel cost</span><strong id="end-route-cost"></strong></div><div><span>Cleanup penalty</span><strong id="end-pac-penalty"></strong></div><div><span>Campus stops completed</span><strong id="end-visited"></strong></div></div>
-    <h2>One more pop quiz!</h2><p>You've learned about sustainable buildings on your journey. Answer the same ten questions again and see what stuck.</p>
-    <div class="quiz-card"><div id="post-quiz"></div><button id="submit-post" type="button" class="primary" disabled>Submit Final Quiz</button></div>
-  </section>
-  <section id="post_review" class="story-page narrow" hidden><span class="eyebrow">CAMPUS QUEST · FINISHED</span><h1>Look how far you've come!</h1><div class="result-scores"><article><span>Before the journey</span><strong id="before-score">0/10</strong></article><article><span>After the journey</span><strong id="after-score">0/10</strong></article><article><span>Change</span><strong id="knowledge-change">+0</strong></article></div><div class="quiz-card"><div id="post-feedback"></div></div><button id="play-again" type="button" class="primary tall">Play again with a new route ↻</button><p class="muted">Playing again creates new routes and costs, and skips the introduction. You can still reopen the context from the map.</p></section>
-</main>
-<dialog id="context-dialog" aria-labelledby="context-title"><div class="dialog-inner"><button id="close-help" class="quiet-close" type="button" aria-label="Close instructions">✕</button><span class="eyebrow">QUICK REFRESHER</span><h2 id="context-title">Your shift at St. Thomas</h2><p>After an OSI event, you became curious about sustainability at St. Thomas. You volunteered to help collect trash and recycling and learn about buildings across campus.</p><ul><li>Click a connected green building to move. Each step adds route cost.</li><li>Read the sustainability spotlight when you visit a new building.</li><li>Collect every 🗑️ and ♻️ before reaching the exit in Pacman.</li><li>Plan around red blocked routes and minimize route cost plus cleanup penalties.</li></ul><button type="button" id="ack-help" class="primary">Back to Campus Quest</button></div></dialog>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="/static/app.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus Quest | Sustainable St. Thomas</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/simulation.css" />
+    <link rel="icon" href="/assets/sust-shield.png"/>
+  </head>
+  <body>
+    <main>
+      <p id="notice" aria-live="polite" role="alert"></p>
+      <section id="welcome" class="story-page" hidden>
+        <div class="hero-image">
+          <img
+            src="/assets/library.jpg"
+            alt="University library study space with wooden ceiling and shelves"
+          />
+        </div>
+        <div class="story-copy">
+          <span class="eyebrow">SUSTAINABILITY CHALLENGE · CAMPUS QUEST</span>
+          <h1>It starts with a little curiosity.</h1>
+          <p>
+            You're a University of St. Thomas student at O'Shaughnessy Library,
+            browsing some sustainability materials after hearing about our
+            campus's sustainable buildings at an Office of Sustainability
+            Initiatives (OSI) event.
+          </p>
+          <p>
+            You start to wonder: how much do you actually know about the
+            buildings you walk past every day?
+          </p>
+          <h2>Take the pop quiz!</h2>
+          <p class="muted">
+            Choose one bubble for each of the ten questions. You'll get to see
+            what you already know before setting out to learn more.
+          </p>
+        </div>
+        <div class="quiz-card">
+          <div id="pre-quiz"></div>
+          <button id="submit-pre" class="primary" disabled type="button">
+            Submit My Answers
+          </button>
+        </div>
+      </section>
+      <section id="pre_review" class="story-page narrow" hidden>
+        <span class="eyebrow">POP QUIZ · RESULTS</span>
+        <h1>Here's what you know so far.</h1>
+        <p id="pre-score" class="score-message"></p>
+        <div class="quiz-card"><div id="pre-feedback"></div></div>
+        <button id="to-briefing" class="primary" type="button">
+          Continue the story →
+        </button>
+      </section>
+      <section id="briefing" class="story-page narrow" hidden>
+        <span class="eyebrow">YOUR NEW MISSION</span>
+        <h1>From curious student to campus sustainability helper.</h1>
+        <p>
+          You want to know more, and you hear that the campus sustainability
+          team needs help collecting recycling and compostable materials from
+          buildings across St. Thomas. You volunteer for a shift, helping divert
+          materials from the trash while discovering what makes each campus spot
+          sustainable.
+        </p>
+        <div class="mission-grid">
+          <article class="mission-step">
+            <span class="step-num">01</span>
+            <h2>Plan your route</h2>
+            <p>
+              Start at the Library. Click a connected building to move. Every
+              path has an energy cost, so choose wisely.
+            </p>
+          </article>
+          <article class="mission-step">
+            <span class="step-num">02</span>
+            <h2>Learn, then collect</h2>
+            <p>
+              At each new building, read its sustainability story. Then complete
+              one cleanup round by collecting everything and reaching the exit.
+            </p>
+          </article>
+          <article class="mission-step">
+            <span class="step-num">03</span>
+            <h2>Watch the clock</h2>
+            <p>
+              Routes can be get blocked permanently the more moves you take.
+              Visit all seven other buildings before your available routes or
+              turns run out. Aim for the lowest score.
+            </p>
+          </article>
+        </div>
+        <div class="learn-strip">
+          <img src="/assets/LEED.png" alt="LEED green building design emblem" />
+          <p>
+            <strong>What does LEED mean?</strong><br />Leadership in Energy and
+            Environmental Design is a rating system for green buildings. St.
+            Thomas aims for at least LEED Silver on newly constructed facilities
+            over 25,000 square feet.
+          </p>
+        </div>
+        <div class="types">
+          <!-- RECYCLING -->
+          <article class="collection-card">
+            <img src="/assets/water-bottle.png" alt="Recyclable plastic water bottle" class="collection-icon"/>
+            <h3>Recycling</h3>
+            <p>
+              Around campus, you can recycle empty plastic water bottles, soda
+              bottles, and many other drink containers. Plastic containers
+              labeled #1, #2, or #5 are generally recyclable in Saint Paul.
+            </p>
+            <p>
+              Remember to empty your bottles and place them in the correct
+              recycling bins. Plastic bags and wrappers should not go in regular
+              recycling bins!
+            </p>
+          </article>
+
+          <!-- COMPOST -->
+          <article class="collection-card">
+            <img
+              src="/assets/clamshells.AVIF"
+              alt="Compostable food container"
+              class="collection-icon"
+            />
+            <h3>Compost</h3>
+            <p>
+              St. Thomas encourages composting across campus! Food scraps,
+              napkins, and certified compostable food containers and utensils
+              can go into designated compost bins.
+            </p>
+            <p>
+              Even some takeaway food containers and coffee cups may be
+              compostable. When grabbing coffee at places like The Loft, check
+              whether your cup is labeled compostable before putting it in the
+              compost bin.
+            </p>
+          </article>
+        </div>
+        <p class="muted">
+          On the cleanup board, use WASD, arrow keys, or touch buttons. Collect
+          every item before reaching the green exit. Your penalty is your moves
+          minus the optimal number of moves.
+        </p>
+        <button id="launch-game" class="primary tall" type="button">
+          Got it. Start my shift! →
+        </button>
+      </section>
+      <section id="route" class="layout" hidden>
+        <div class="map-card">
+          <div class="map-head">
+            <div>
+              <span class="eyebrow">EXPLORE THE CAMPUS</span>
+              <h2>Choose your next stop</h2>
+            </div>
+            <span class="legend"
+              ><i class="dot green"></i> Available <i class="dot amber"></i> You
+              <i class="dot gray"></i> Visited</span
+            >
+          </div>
+          <div
+            id="map"
+            aria-label="Campus graph with clickable building locations"
+          ></div>
+          <p class="map-caption">
+            Select a green building. Red dashed routes are permanently blocked.
+          </p>
+        </div>
+        <aside class="dashboard">
+          <div class="game-branding">
+            <span class="eyebrow">SUSTAINABILITY CHALLENGE</span>
+            <h1>Campus Quest</h1>
+            <button id="help" class="text-button" type="button">
+              ⓘ Story &amp; How to Play
+            </button>
+          </div>
+          <div class="score-card">
+            <span class="eyebrow">YOUR TOTAL SCORE</span>
+            <div id="score" class="score">0</div>
+            <small>Lower is better</small>
+          </div>
+          <div class="info-card">
+            <span class="eyebrow">CURRENT LOCATION</span>
+            <h2 id="location">University Library</h2>
+            <hr />
+            <span class="eyebrow">CAMPUS PROGRESS</span>
+            <div class="progress-label">
+              <strong id="progress-label">0 / 7 visited</strong
+              ><span id="percentage">0%</span>
+            </div>
+            <div class="track"><div id="progress-fill"></div></div>
+            <p id="remaining">7 buildings remaining</p>
+          </div>
+          <button
+            id="open-simulation"
+            class="primary simulation-entry"
+            type="button"
+          >
+            Compare route strategies
+          </button>
+          <div id="attack-alert" class="attack-alert" hidden></div>
+        </aside>
+      </section>
+      <section id="simulation" class="story-page narrow" hidden>
+        <span class="eyebrow">MONTE CARLO COMPARISON</span>
+        <h1>Route strategy simulation</h1>
+        <p>
+          Compare random legal moves with expectimax. Both strategies use the
+          same seeded route graphs, attack rolls, Pacman boards, and policy
+          seeds for each scenario.
+        </p>
+        <p class="muted">
+          Attacks use the Bayesian model: AttackIntent has a 30% prior;
+          AttackOccurred is 90% likely given intent and 10% otherwise, for a 34%
+          overall chance. Scores include route cost and Pacman penalty; lower is
+          better. Only successful trials contribute to score averages.
+        </p>
+        <div class="simulation-actions">
+          <button id="run-simulation" type="button" class="primary">
+            Run preset simulation
+          </button>
+          <button id="back-to-game" type="button" class="simulation-back">
+            Back to game
+          </button>
+        </div>
+        <p
+          id="simulation-status"
+          class="simulation-status"
+          role="status"
+          aria-live="polite"
+        >
+          Ready to run the preset comparison.
+        </p>
+        <div id="simulation-results" hidden>
+          <div class="simulation-table-wrap">
+            <table class="simulation-table">
+              <thead>
+                <tr>
+                  <th>Strategy</th>
+                  <th>Runs</th>
+                  <th>Success</th>
+                  <th>Average score*</th>
+                  <th>Best*</th>
+                  <th>Worst*</th>
+                  <th>Std. dev.*</th>
+                </tr>
+              </thead>
+              <tbody id="simulation-summary"></tbody>
+            </table>
+          </div>
+          <p class="muted">
+            * Score statistics include successful trials only.
+          </p>
+          <a id="simulation-download" class="simulation-download" href="#"
+            >Download per-trial results and seeds (CSV)</a
+          >
+          <details class="simulation-seeds">
+            <summary>Show recorded seeds for all scenarios</summary>
+            <pre id="simulation-seed-list"></pre>
+          </details>
+        </div>
+      </section>
+      <section id="building" class="story-page narrow" hidden>
+        <span class="eyebrow">YOU'VE ARRIVED · SUSTAINABILITY SPOTLIGHT</span>
+        <div class="spotlight">
+          <div class="spot-heading">
+            <span id="lesson-icon" class="big-icon">🌿</span>
+            <div>
+              <h1 id="lesson-name">Building</h1>
+              <p id="lesson-type" class="pill"></p>
+            </div>
+          </div>
+          <div id="leed-block" class="leed-spot" hidden>
+            <img src="/assets/LEED.png" alt="LEED green building emblem" />
+            <div>
+              <span class="eyebrow">GREEN BUILDING</span>
+              <p id="leed-level"></p>
+            </div>
+          </div>
+          <h2 id="lesson-heading"></h2>
+          <p id="lesson-text"></p>
+          <p id="lesson-year" class="muted"></p>
+        </div>
+        <button id="to-pacman" class="primary tall" type="button">
+          Continue to cleanup →
+        </button>
+      </section>
+      <section id="pacman" class="story-page narrow pac-card" hidden>
+        <span class="eyebrow">CLEANUP SHIFT · ONE BUILDING</span>
+        <h1>Campus Recycling & Compost Challenge</h1>
+        <p>
+          Collect every ♻️ recyclable and 🌱 compostable item, then reach the
+          🚪.
+        </p>
+        <p id="pac-status" class="pac-status" aria-live="polite"></p>
+        <div id="pac-grid" class="pac-grid"></div>
+        <div id="pad" class="pad">
+          <button data-dir="UP" type="button">▲</button>
+          <div>
+            <button data-dir="LEFT" type="button">◀</button
+            ><button data-dir="DOWN" type="button">▼</button
+            ><button data-dir="RIGHT" type="button">▶</button>
+          </div>
+        </div>
+        <div id="pac-results" class="success-panel" hidden>
+          <h2>Cleanup complete! 🎉</h2>
+          <p id="pac-summary"></p>
+          <button id="continue-route" class="primary" type="button">
+            Continue your route →
+          </button>
+        </div>
+      </section>
+      <section id="results" class="story-page narrow" hidden>
+        <span class="eyebrow">END OF SHIFT</span>
+        <h1 id="end-heading">Awesome job, campus explorer!</h1>
+        <p id="end-detail"></p>
+        <div class="results-card">
+          <div>
+            <span class="eyebrow">YOUR TOTAL SCORE</span
+            ><strong id="end-score"></strong>
+          </div>
+          <div>
+            <span>Route travel cost</span><strong id="end-route-cost"></strong>
+          </div>
+          <div>
+            <span>Cleanup penalty</span><strong id="end-pac-penalty"></strong>
+          </div>
+          <div>
+            <span>Campus stops completed</span
+            ><strong id="end-visited"></strong>
+          </div>
+        </div>
+        <h2>One more pop quiz!</h2>
+        <p>
+          You've learned about sustainable buildings on your journey. Answer the
+          same ten questions again and see what stuck.
+        </p>
+        <div class="quiz-card">
+          <div id="post-quiz"></div>
+          <button id="submit-post" type="button" class="primary" disabled>
+            Submit Final Quiz
+          </button>
+        </div>
+      </section>
+      <section id="post_review" class="story-page narrow" hidden>
+        <span class="eyebrow">CAMPUS QUEST · FINISHED</span>
+        <h1>Look how far you've come!</h1>
+        <div class="result-scores">
+          <article>
+            <span>Before the journey</span
+            ><strong id="before-score">0/10</strong>
+          </article>
+          <article>
+            <span>After the journey</span><strong id="after-score">0/10</strong>
+          </article>
+          <article>
+            <span>Change</span><strong id="knowledge-change">+0</strong>
+          </article>
+        </div>
+        <div class="quiz-card"><div id="post-feedback"></div></div>
+        <button id="play-again" type="button" class="primary tall">
+          Play again with a new route ↻
+        </button>
+        <p class="muted">
+          Playing again creates new routes and costs, and skips the
+          introduction. You can still reopen the context from the map.
+        </p>
+      </section>
+    </main>
+    <dialog id="context-dialog" aria-labelledby="context-title">
+      <div class="dialog-inner">
+        <button
+          id="close-help"
+          class="quiet-close"
+          type="button"
+          aria-label="Close instructions"
+        >
+          ✕</button
+        ><span class="eyebrow">QUICK REFRESHER</span>
+        <h2 id="context-title">Your shift at St. Thomas</h2>
+        <p>
+          After an OSI event, you became curious about sustainability at St.
+          Thomas. You volunteered to help collect recycling and compost and
+          learn about buildings across campus.
+        </p>
+        <ul>
+          <li>
+            Click a connected green building to move. Each step adds route cost.
+          </li>
+          <li>
+            Read the sustainability spotlight when you visit a new building.
+          </li>
+          <li>
+            Collect every ♻️ recyclable and 🌱 compostable item before reaching
+            the exit
+          </li>
+          <li>
+            Plan around red blocked routes and minimize route cost plus cleanup
+            penalties.
+          </li>
+        </ul>
+        <button type="button" id="ack-help" class="primary">
+          Back to Campus Quest
+        </button>
+      </div>
+    </dialog>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
