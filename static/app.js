@@ -152,6 +152,7 @@
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
+      opacity:0.25,
     }).addTo(map);
 
     // Update the map's dimensions if the browser resizes.
