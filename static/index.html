@@ -36,8 +36,62 @@
         <p id="remaining" class="remaining">7 buildings remaining</p>
       </div>
       <button id="restart" type="button" class="outline restart-button">New game ↻</button>
+      <button id="open-simulation" type="button" class="outline restart-button">Simulation mode</button>
       <div id="attack-alert" class="attack-alert" hidden></div>
     </aside>
+  </section>
+  <section id="simulation-screen" class="game-card simulation-card" hidden>
+    <span class="eyebrow">MONTE CARLO COMPARISON</span>
+    <h2>Route strategy simulation</h2>
+    <p class="muted">
+      Random routing chooses a legal move uniformly; expectimax chooses the
+      legal move with the highest expectimax value. The same seeds generate the
+      route graphs, attack rolls, and Pacman boards used by both strategies.
+    </p>
+    <p class="muted">
+      Bayesian attack sampling: <code>AttackIntent</code> has a 30% prior.
+      <code>AttackOccurred</code> has a 90% chance given intent and a 10% chance
+      without it, for a 34% overall attack chance. The existing adversary then
+      chooses an eligible edge.
+    </p>
+    <p class="muted">
+      Total score is route cost plus Pacman penalty; lower is better. Success
+      rate is reported separately. This preset comparison does not prove which
+      strategy is best in general.
+    </p>
+    <div class="simulation-actions">
+      <button id="run-simulation" type="button" class="primary">Run preset simulation</button>
+      <button id="back-to-game" type="button" class="outline">Back to game</button>
+    </div>
+    <p id="simulation-status" class="simulation-status" role="status" aria-live="polite">
+      Ready to run the preset comparison.
+    </p>
+    <div id="simulation-results" hidden>
+      <div class="simulation-table-wrap">
+        <table class="simulation-table">
+          <thead>
+            <tr>
+              <th>Strategy</th>
+              <th>Runs</th>
+              <th>Success</th>
+              <th>Average score*</th>
+              <th>Best*</th>
+              <th>Worst*</th>
+              <th>Std. dev.*</th>
+            </tr>
+          </thead>
+          <tbody id="simulation-summary"></tbody>
+        </table>
+      </div>
+      <p class="muted">* Score statistics include successful trials only.</p>
+      <a id="simulation-download" class="simulation-download" href="#">
+        Download per-trial results and seeds (CSV)
+      </a>
+      <details class="simulation-seeds">
+        <summary>Show recorded seeds for all scenarios</summary>
+        <pre id="simulation-seed-list"></pre>
+      </details>
+    </div>
   </section>
   <section id="pacman-screen" class="game-card" hidden>
     <span class="eyebrow">BUILDING CHALLENGE</span><h2>Pacman Trash Board</h2>

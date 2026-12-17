@@ -10,7 +10,8 @@ from algorithms.search import (
 import random
 
 class PacmanTrashBoard(Problem):
-    def __init__(self, trash_to_pickup):
+    def __init__(self, trash_to_pickup, rng=None):
+        rng = random if rng is None else rng
         self.GRID_SIZE = 10
         self.GOAL_CELL = self.GRID_SIZE * self.GRID_SIZE - 1
         self.board = [0] * self.GRID_SIZE * self.GRID_SIZE
@@ -20,7 +21,7 @@ class PacmanTrashBoard(Problem):
         for i in range(0, trash_to_pickup):
             not_placed = True
             while (not_placed):
-                placement = random.randint(1, self.GOAL_CELL - 1)
+                placement = rng.randint(1, self.GOAL_CELL - 1)
                 if (self.board[placement] == 0):
                     self.board[placement] = 1
                     trash_locations.add(placement)

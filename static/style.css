@@ -138,6 +138,17 @@ main { width: 100%; margin: 0; padding: 14px var(--outer-padding); }
 .primary { background: var(--green); color: white; border: 0; border-radius: 11px; padding: 13px 22px; font-weight: 800; }
 .end-card { padding: 60px 30px; }
 .end-card .score { color: var(--green); }
+.simulation-card { max-width: 1120px; }
+.simulation-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 22px 0; }
+.simulation-status { color: var(--green); font-weight: 700; }
+.simulation-table-wrap { overflow-x: auto; margin: 24px 0 12px; }
+.simulation-table { width: 100%; border-collapse: collapse; text-align: left; }
+.simulation-table th, .simulation-table td { border-bottom: 1px solid var(--border); padding: 11px 9px; white-space: nowrap; }
+.simulation-table th { color: var(--green); font-size: 13px; }
+.simulation-download { display: inline-block; margin: 8px 0 16px; color: var(--green); font-weight: 750; }
+.simulation-seeds { margin-top: 12px; text-align: left; }
+.simulation-seeds summary { cursor: pointer; color: var(--green); font-weight: 700; }
+.simulation-seeds pre { max-height: 340px; overflow: auto; padding: 14px; background: #f5f8f4; border-radius: 10px; font-size: 12px; }
 #notice { margin: 0 0 10px; color: #a52d35; font-weight: 700; }
 #notice:empty { display: none; }
 [hidden] { display: none !important; }

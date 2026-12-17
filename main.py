@@ -3,9 +3,17 @@ from pathlib import Path
 from secrets import token_urlsafe
 import webbrowser
 from threading import Timer
+import traceback
 
 from bottle import Bottle, HTTPError, request, response, static_file
 from route_engine import RouteGame, load_buildings
+from simulation import (
+    RESULTS_PATH,
+    SIMULATION_RUNS,
+    SIMULATION_SEED,
+    run_simulation,
+    write_results_csv,
+)
 
 ROOT = Path(__file__).resolve().parent
 BUILDINGS = load_buildings(ROOT / 'data' / 'final_sust_dataset.csv')
@@ -75,6 +83,33 @@ def handle_turn_end(sess):
         sess['removed'].append(edge)
 
 
+def run_preset_simulation():
+    try:
+        records, summaries = run_simulation()
+        write_results_csv(records)
+        seed_records = [
+            {
+                name: row[name] if name == 'trial' else str(row[name])
+                for name in (
+                    'trial', 'scenario_seed', 'route_seed', 'board_seed', 'policy_seed'
+                )
+            }
+            for row in records
+            if row['strategy'] == 'random'
+        ]
+    except Exception as exc:
+        traceback.print_exc()
+        raise HTTPError(500, f'Simulation failed: {str(exc) or exc.__class__.__name__}')
+
+    return {
+        'total': SIMULATION_RUNS,
+        'seed': SIMULATION_SEED,
+        'summaries': summaries,
+        'seeds': seed_records,
+        'results_url': '/api/simulation/results',
+    }
+
+
 @app.get('/')
 def index():
     session()
@@ -89,6 +124,19 @@ def assets(filename):
 @app.get('/api/state')
 def state_api():
     return public_state(session())
+
+
+@app.post('/api/simulation/run')
+def simulation_run():
+    return run_preset_simulation()
+
+
+@app.get('/api/simulation/results')
+def simulation_results():
+    if not RESULTS_PATH.is_file():
+        raise HTTPError(404, 'No simulation results are available yet')
+    return static_file(RESULTS_PATH.name, root=str(RESULTS_PATH.parent),
+                       download=RESULTS_PATH.name)
 
 
 @app.post('/api/new')

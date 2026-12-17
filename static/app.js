@@ -2,7 +2,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const screens = ["route-screen", "pacman-screen", "end-screen"];
+  const screens = ["route-screen", "simulation-screen", "pacman-screen", "end-screen"];
 
   let state = null;
   let map = null;
@@ -12,6 +12,7 @@
   let pac = null;
   let pacResults = null;
   let pacSending = false;
+  let simulationBusy = false;
 
   // ============================================================
   // MAP SETTINGS
@@ -637,6 +638,82 @@
   $("restart").addEventListener("click", newGame);
 
   $("play-again").addEventListener("click", newGame);
+
+  function displaySimulationResults(job) {
+    const body = $("simulation-summary");
+    body.replaceChildren();
+
+    for (const [strategy, summary] of Object.entries(job.summaries)) {
+      const scores = summary.successful_total_score;
+      const cells = [
+        strategy === "random" ? "Random legal move" : "Expectimax",
+        String(summary.runs),
+        `${(summary.success_rate * 100).toFixed(1)}% (${Math.round(
+          summary.success_rate * summary.runs,
+        )})`,
+        scores.average === null ? "N/A" : scores.average.toFixed(2),
+        scores.best === null ? "N/A" : scores.best.toFixed(2),
+        scores.worst === null ? "N/A" : scores.worst.toFixed(2),
+        scores.stdev === null ? "N/A" : scores.stdev.toFixed(2),
+      ];
+      const row = document.createElement("tr");
+      cells.forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      });
+      body.append(row);
+    }
+
+    $("simulation-seed-list").textContent = job.seeds
+      .map(
+        (seed) =>
+          `Trial ${seed.trial}: scenario=${seed.scenario_seed}, ` +
+          `route/attack=${seed.route_seed}, board=${seed.board_seed}, ` +
+          `policy=${seed.policy_seed}`,
+      )
+      .join("\n");
+    $("simulation-download").href = job.results_url;
+    $("simulation-results").hidden = false;
+  }
+
+  async function startSimulation() {
+    if (simulationBusy) return;
+    simulationBusy = true;
+    $("run-simulation").disabled = true;
+    $("back-to-game").disabled = true;
+    $("simulation-results").hidden = true;
+    $("simulation-status").textContent =
+      "Running the preset matched scenarios. Game actions are paused until it finishes.";
+
+    try {
+      const results = await api("/api/simulation/run", {});
+      $("simulation-status").textContent =
+        `Complete: ${results.total} trials per strategy. Master seed: ${results.seed}.`;
+      displaySimulationResults(results);
+    } catch (error) {
+      $("simulation-status").textContent = error.message;
+    } finally {
+      simulationBusy = false;
+      $("run-simulation").disabled = false;
+      $("back-to-game").disabled = false;
+    }
+  }
+
+  $("open-simulation").addEventListener("click", () => {
+    notice("");
+    screen("simulation-screen");
+  });
+
+  $("back-to-game").addEventListener("click", () => {
+    screen("route-screen");
+    if (state) {
+      drawMap(state);
+      setTimeout(() => updateMapView(state), 30);
+    }
+  });
+
+  $("run-simulation").addEventListener("click", startSimulation);
 
   // ============================================================
   // INITIAL GAME LOAD
