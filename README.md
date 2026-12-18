@@ -1,26 +1,4 @@
 # AI-Trash-Game
-
-General board - Requirements filled: 2 datasets, uncertianty, exam 2
-Full information board
-adversarial environment - using adversarial search to change the environment, blocking the best path from the user some of the time
-use 2 datasets
-
-Pacman board - Requirements filled: exam 1, probably education
-Full information board
-use A* to solve, then calcuate final user score based on that score
-
-Simulation mode - 2 different sampling methods being compared.
-
-
-TODO
-- Think about way to implement simulation mode
-- Think about questions to ask about sustainability and how to implement them
-- Implement General board
-- Implement user interaction - will likely be splitting game up into files for user controls, ai controls, and game board
-- Implement UI
-- Implement simulation mode
-
-DELETE ABOVE BEFORE TURNING IN
 ## How To Play:
 
 To run the game download the repository and run 
@@ -33,12 +11,17 @@ to install all dependencies and then run main.py
 python main.py
 ```
 
+Once you run the previous command, you will take a short quiz to asses your current knowledge about St. Thomas sustainability. From there you can play the game, or run a simulation to compare a strategy that uses a more optimal Expectimax algorithm, compared to an algorithm that simply chooses random nodes. Keep in mind when you're running the simulation, you will not be able to play the game.
+
 To play the game you start off at the library and must travel to each available node and pickup trash in the least amount of moves possible. You also want to try and go through the different buildings with the least amount of back tracking possible.
 
 ## Team Contributions:
 -Evan Dahl:
 
--Mark DeSutter
+-Mark DeSutter:
+- Created the initial Pacman UI
+- Implemented Bayesian network for attack probability
+- Implement simulation mode
 
 -Kristina Hildebrandt  
 - Built the expectimax route game with Evan's graph plot script
