@@ -35,3 +35,7 @@ To play the game you start off at the library and must travel to each available 
 - Uploaded image assets
 
 -Navin San Min Phyo
+- Created the game's storyline and context.
+- Developed quiz questions about sustainability at St. Thomas.
+- Prepared information about campus sustainability for the game.
+- Worked on and tested an early version of the user movement controls, didn't integrate into the final version
