@@ -17,6 +17,10 @@ To play the game you start off at the library and must travel to each available 
 
 ## Team Contributions:
 -Evan Dahl:
+- Built the main pacman board heuristic and problem
+- Created the function to randomly generate edges between buildings
+- Added the function to make sure the adversary doesn't make the route impossible
+- Helped create and clean up a lot of the text files
 
 -Mark DeSutter:
 - Created the initial Pacman UI
