@@ -1,7 +1,11 @@
 Techniques Used
-- Exam 1: Used A* on the Pacman board to get an optimal path that is compared to the user. Used search.py.
-- Exam 2: Used adversarial search to chance force a user into a worse path by closing the best path. Used games.py.
-- Exam 3: Used a bayesian network to add complexity to chance of a best path being blocked. Used bayesian.py.
+- Exam 1: Used A* on the Pacman board to get an optimal path that is compared to the user. Used search.py. This algorithm determines 
+  the best possible route and the user's score is based on their number of moves subtracted by the optimal route. When the algorithm is given a board it will determine the best route and
+  then use it to make the user's score overall worse if the user does not do as good
+- Exam 2: Used adversarial search with a stochasitic game to chance force a user into a worse path by closing the best path. Used games.py. This removes certain node 
+  connections from the game so the user can sometimes not go back the way they came or ultimately has to take a longer route.
+- Exam 3: Used a bayesian network to add complexity to chance of a best path being blocked. Used bayesian.py. Used to run multiple simulations
+  and shows that randomly just choosing a node is signifiantly worse than choosing moves that maximize the users score.
 
 Dataset Usage
 - ust_building_coordinates to map building on the route
