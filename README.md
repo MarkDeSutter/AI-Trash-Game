@@ -40,6 +40,11 @@ To play the game you start off at the library and must travel to each available 
 
 -Mark DeSutter
 
--Kristina Hildebrandt
+-Kristina Hildebrandt  
+- Built the expectimax route game with Evan's graph plot script
+- Loaded given dataset & joined tables for final dataset
+- Using Navin's doc and the given energy assets data, created quiz & building data
+- Generated frontend (quiz -> context -> route -> Mark's Pacman -> Final score & quiz)
+- Uploaded image assets
 
 -Navin San Min Phyo
